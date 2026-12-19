@@ -1,4 +1,5 @@
 ---
+
 agent_id: "mcp-gateway"
 display_name: "MCP Gateway"
 version: "1.0.0"
@@ -45,15 +46,15 @@ mcp-gateway/
 
 ### Toolchain
 
-| Tool | Purpose |
-|------|---------|
-| **pnpm** (10.22.0) | Package manager with workspace support |
-| **turbo** (^2.5.0) | Monorepo task orchestration |
-| **tsup** (^8.4.0) | Per-package bundler (dual CJS/ESM) |
-| **TypeScript** (^5.8.3) | Type checking (`tsconfig.typecheck.json`) |
-| **vitest** (^3.1.1) | Test runner (co-located `*.test.ts` files) |
-| **Biome** (^1.9.4) | Lint + format (no ESLint, no Prettier) |
-| **Changesets** (^2.28.1) | Versioning + changelog generation |
+| Tool                    | Purpose                                    |
+| ----------------------- | ------------------------------------------ |
+| **pnpm** (12.30.1)      | Package manager with workspace support     |
+| **turbo** (^2.11.17)    | Monorepo task orchestration                |
+| **tsup** (^9.0.0)       | Per-package bundler (dual CJS/ESM)         |
+| **TypeScript** (^7.1.2) | Type checking (`tsconfig.typecheck.json`)  |
+| **vitest** (^5.1.2)     | Test runner (co-located `*.test.ts` files) |
+| **Biome** (^2.6.11)     | Lint + format (no ESLint, no Prettier)     |
+| **Changesets** (^3.2.0) | Versioning + changelog generation          |
 
 ### Package Dependency Graph
 
@@ -103,18 +104,18 @@ pnpm clean            # Clean all dist/ dirs
 
 ## Key Components
 
-| Component | Package | Location |
-|-----------|---------|----------|
-| **Auth Middleware** | `@reaatech/mcp-gateway-auth` | `packages/auth/src/` |
-| **Rate Limiter** | `@reaatech/mcp-gateway-rate-limit` | `packages/rate-limit/src/` |
-| **Schema Validator** | `@reaatech/mcp-gateway-validation` | `packages/validation/src/` |
-| **Tool Allowlist** | `@reaatech/mcp-gateway-allowlist` | `packages/allowlist/src/` |
-| **Fan-out Router** | `@reaatech/mcp-gateway-fanout` | `packages/fanout/src/` |
-| **Response Cache** | `@reaatech/mcp-gateway-cache` | `packages/cache/src/` |
-| **Audit Trail** | `@reaatech/mcp-gateway-audit` | `packages/audit/src/` |
-| **Observability** | `@reaatech/mcp-gateway-observability` | `packages/observability/src/` |
-| **Gateway Server** | `@reaatech/mcp-gateway-gateway` | `packages/gateway/src/` |
-| **Config & Types** | `@reaatech/mcp-gateway-core` | `packages/core/src/{types,config,utils}/` |
+| Component            | Package                               | Location                                  |
+| -------------------- | ------------------------------------- | ----------------------------------------- |
+| **Auth Middleware**  | `@reaatech/mcp-gateway-auth`          | `packages/auth/src/`                      |
+| **Rate Limiter**     | `@reaatech/mcp-gateway-rate-limit`    | `packages/rate-limit/src/`                |
+| **Schema Validator** | `@reaatech/mcp-gateway-validation`    | `packages/validation/src/`                |
+| **Tool Allowlist**   | `@reaatech/mcp-gateway-allowlist`     | `packages/allowlist/src/`                 |
+| **Fan-out Router**   | `@reaatech/mcp-gateway-fanout`        | `packages/fanout/src/`                    |
+| **Response Cache**   | `@reaatech/mcp-gateway-cache`         | `packages/cache/src/`                     |
+| **Audit Trail**      | `@reaatech/mcp-gateway-audit`         | `packages/audit/src/`                     |
+| **Observability**    | `@reaatech/mcp-gateway-observability` | `packages/observability/src/`             |
+| **Gateway Server**   | `@reaatech/mcp-gateway-gateway`       | `packages/gateway/src/`                   |
+| **Config & Types**   | `@reaatech/mcp-gateway-core`          | `packages/core/src/{types,config,utils}/` |
 
 ---
 
@@ -264,46 +265,46 @@ Requests to `POST /mcp` flow through (implemented in `packages/gateway/src/index
 
 ## Rate Limiting
 
-| Limit | Description |
-|-------|-------------|
+| Limit                 | Description                            |
+| --------------------- | -------------------------------------- |
 | `requests_per_minute` | Max requests per minute (token bucket) |
-| `requests_per_day` | Max requests per day (quota) |
-| `burst_size` | Max burst size for token bucket |
+| `requests_per_day`    | Max requests per day (quota)           |
+| `burst_size`          | Max burst size for token bucket        |
 
 ### Rate Limit Headers
 
-| Header | Description |
-|--------|-------------|
-| `X-RateLimit-Limit` | Maximum requests allowed |
-| `X-RateLimit-Remaining` | Remaining requests in window |
-| `X-RateLimit-Reset` | Unix timestamp when limit resets |
-| `Retry-After` | Seconds to wait before retrying (on 429) |
+| Header                  | Description                              |
+| ----------------------- | ---------------------------------------- |
+| `X-RateLimit-Limit`     | Maximum requests allowed                 |
+| `X-RateLimit-Remaining` | Remaining requests in window             |
+| `X-RateLimit-Reset`     | Unix timestamp when limit resets         |
+| `Retry-After`           | Seconds to wait before retrying (on 429) |
 
 ---
 
 ## Tool Allowlists
 
-| Mode | Behavior |
-|------|----------|
+| Mode    | Behavior                                 |
+| ------- | ---------------------------------------- |
 | `allow` | Only listed tools allowed (default deny) |
-| `deny` | Listed tools blocked (default allow) |
+| `deny`  | Listed tools blocked (default allow)     |
 
-| Pattern | Matches |
-|---------|---------|
-| `glean_*` | All tools starting with `glean_` |
-| `*_search` | All tools ending with `_search` |
-| `*` | All tools |
+| Pattern                      | Matches                           |
+| ---------------------------- | --------------------------------- |
+| `glean_*`                    | All tools starting with `glean_`  |
+| `*_search`                   | All tools ending with `_search`   |
+| `*`                          | All tools                         |
 | `glean_search\|serval_query` | Exact tool names (pipe-separated) |
 
 ---
 
 ## Fan-out Routing
 
-| Strategy | Behavior |
-|----------|----------|
+| Strategy        | Behavior                                   |
+| --------------- | ------------------------------------------ |
 | `first-success` | Return first valid response, cancel others |
-| `all-wait` | Wait for all responses, return aggregated |
-| `majority-vote` | Return consensus from multiple upstreams |
+| `all-wait`      | Wait for all responses, return aggregated  |
+| `majority-vote` | Return consensus from multiple upstreams   |
 
 ---
 
@@ -320,10 +321,10 @@ curl -X POST http://gateway:8080/mcp \
 
 ### Cache Response Headers
 
-| Header | Description |
-|--------|-------------|
-| `X-Cache` | `HIT` or `MISS` |
-| `X-Cache-TTL` | Remaining TTL in seconds |
+| Header        | Description               |
+| ------------- | ------------------------- |
+| `X-Cache`     | `HIT` or `MISS`           |
+| `X-Cache-TTL` | Remaining TTL in seconds  |
 | `X-Cache-Key` | Cache key (for debugging) |
 
 ---
@@ -332,16 +333,16 @@ curl -X POST http://gateway:8080/mcp \
 
 ### Event Types
 
-| Event | Description |
-|-------|-------------|
-| `auth.success` | Successful authentication |
-| `auth.failure` | Failed authentication |
-| `rate_limit.exceeded` | Rate limit exceeded |
-| `allowlist.denied` | Tool access denied |
-| `tool.executed` | Tool execution |
-| `cache.hit` | Cache hit |
-| `cache.miss` | Cache miss |
-| `upstream.error` | Upstream server error |
+| Event                 | Description               |
+| --------------------- | ------------------------- |
+| `auth.success`        | Successful authentication |
+| `auth.failure`        | Failed authentication     |
+| `rate_limit.exceeded` | Rate limit exceeded       |
+| `allowlist.denied`    | Tool access denied        |
+| `tool.executed`       | Tool execution            |
+| `cache.hit`           | Cache hit                 |
+| `cache.miss`          | Cache miss                |
+| `upstream.error`      | Upstream server error     |
 
 ### Query Audit Logs
 
@@ -371,15 +372,15 @@ All logs are structured JSON via Pino:
 
 ### OpenTelemetry Metrics
 
-| Metric | Type | Labels |
-|--------|------|--------|
-| `gateway.requests.total` | Counter | `tenant_id`, `status` |
-| `gateway.requests.duration_ms` | Histogram | `tenant_id`, `method` |
-| `gateway.auth.attempts` | Counter | `method`, `result` |
-| `gateway.rate_limit.exceeded` | Counter | `tenant_id` |
-| `gateway.cache.hits` | Counter | `tool` |
-| `gateway.cache.misses` | Counter | `tool` |
-| `gateway.upstream.errors` | Counter | `upstream`, `error_type` |
+| Metric                         | Type      | Labels                   |
+| ------------------------------ | --------- | ------------------------ |
+| `gateway.requests.total`       | Counter   | `tenant_id`, `status`    |
+| `gateway.requests.duration_ms` | Histogram | `tenant_id`, `method`    |
+| `gateway.auth.attempts`        | Counter   | `method`, `result`       |
+| `gateway.rate_limit.exceeded`  | Counter   | `tenant_id`              |
+| `gateway.cache.hits`           | Counter   | `tool`                   |
+| `gateway.cache.misses`         | Counter   | `tool`                   |
+| `gateway.upstream.errors`      | Counter   | `upstream`, `error_type` |
 
 ---
 
@@ -387,14 +388,15 @@ All logs are structured JSON via Pino:
 
 ### Defense in Depth
 
-| Layer | Measures |
-|-------|----------|
-| **Network** | HTTPS, API key or JWT required, rate limiting, TLS headers |
-| **Authentication** | Multiple methods, proper crypto, key rotation, token revocation |
-| **Authorization** | Per-tenant allowlists, scope-based access, resource isolation |
-| **Input Validation** | JSON Schema validation, MCP compliance, size limits |
+| Layer                | Measures                                                        |
+| -------------------- | --------------------------------------------------------------- |
+| **Network**          | HTTPS, API key or JWT required, rate limiting, TLS headers      |
+| **Authentication**   | Multiple methods, proper crypto, key rotation, token revocation |
+| **Authorization**    | Per-tenant allowlists, scope-based access, resource isolation   |
+| **Input Validation** | JSON Schema validation, MCP compliance, size limits             |
 
 ### PII Handling
+
 - Never log raw tokens — only hashed identifiers
 - Never log request bodies — only metadata
 - Redact sensitive fields automatically
@@ -403,6 +405,7 @@ All logs are structured JSON via Pino:
 ### SSRF Protection
 
 Upstream URLs reject:
+
 - `localhost` and `::1`
 - Private IP ranges (10.x, 172.16.x, 192.168.x)
 - Link-local (169.254.0.0/16)
@@ -419,6 +422,7 @@ pnpm test:coverage     # With coverage reports
 ```
 
 The test suite includes:
+
 - **Unit tests** — per-function/per-class tests in each package
 - **Integration tests** — full request pipeline in `packages/gateway/src/integration-pipeline.test.ts`
 - **Contract tests** — JSON-RPC 2.0 compliance
@@ -446,17 +450,17 @@ process.on('SIGINT', () => void shutdown('SIGINT'));
 
 ### Environment Variables
 
-| Variable | Default | Purpose |
-|----------|---------|---------|
-| `PORT` | `8080` | HTTP listen port |
-| `NODE_ENV` | `development` | Environment name |
-| `REDIS_HOST` | — | Redis host (required) |
-| `REDIS_PORT` | `6379` | Redis port |
-| `REDIS_PASSWORD` | — | Redis password |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | — | OTel collector endpoint |
-| `LOG_LEVEL` | `info` | Log level |
-| `TENANT_CONFIG_DIR` | `./tenants` | Tenant config directory |
-| `GATEWAY_CONFIG_PATH` | `./gateway.yaml` | Gateway config path |
+| Variable                      | Default          | Purpose                 |
+| ----------------------------- | ---------------- | ----------------------- |
+| `PORT`                        | `8080`           | HTTP listen port        |
+| `NODE_ENV`                    | `development`    | Environment name        |
+| `REDIS_HOST`                  | —                | Redis host (required)   |
+| `REDIS_PORT`                  | `6379`           | Redis port              |
+| `REDIS_PASSWORD`              | —                | Redis password          |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | —                | OTel collector endpoint |
+| `LOG_LEVEL`                   | `info`           | Log level               |
+| `TENANT_CONFIG_DIR`           | `./tenants`      | Tenant config directory |
+| `GATEWAY_CONFIG_PATH`         | `./gateway.yaml` | Gateway config path     |
 
 ### Docker
 
@@ -486,14 +490,15 @@ gcloud run deploy mcp-gateway \
 
 ## CI Pipeline
 
-`.github/workflows/ci.yml` mirrors `a2a-reference-ts`:
+CI uses pnpm 12.30.1 with Biome lint/format, build/typecheck, packed-package consumer tests, Node 22.18/24/26 tests, coverage, strict pnpm audit, Trivy, CodeQL, and Docker build/runtime-image/non-root verification.
 
-```
-install → audit, format, lint, typecheck, build → test (matrix: Node 20, 22) → coverage → all-checks
-```
+Releases use Changesets and GitHub OIDC npm trusted publishing via `.github/workflows/release.yml`:
 
-Uses `pnpm/action-setup@v4`, `actions/setup-node@v4` with pnpm cache.
-Release via `.github/workflows/release.yml` using `changesets/action@v1`.
+1. Merge an isolated fix branch with a Changeset after CI passes.
+2. Dispatch `release.yml` to create the Version Packages PR.
+3. Review and merge that PR after CI passes.
+4. Dispatch `release.yml` again to publish with npm provenance.
+5. Verify npm, tags, GitHub releases, and the idempotent GitHub Packages mirror.
 
 See [`GITHUB_TO_NPM.md`](./GITHUB_TO_NPM.md) for the publishing runbook.
 

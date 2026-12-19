@@ -28,26 +28,26 @@ pnpm add @reaatech/mcp-gateway-allowlist
 ## Quick Start
 
 ```typescript
-import { checkToolAccess } from "@reaatech/mcp-gateway-allowlist";
+import { checkToolAccess } from '@reaatech/mcp-gateway-allowlist';
 
 // Allow mode — only listed tools are allowed
-const allowlist = { mode: "allow" as const, tools: ["glean_*", "serval_*"] };
+const allowlist = { mode: 'allow' as const, tools: ['glean_*', 'serval_*'] };
 
-console.log(checkToolAccess("glean_search", allowlist));
+console.log(checkToolAccess('glean_search', allowlist));
 // → { allowed: true, matchedPattern: "glean_*" }
 
-console.log(checkToolAccess("admin_delete", allowlist));
+console.log(checkToolAccess('admin_delete', allowlist));
 // → { allowed: false, reason: "Tool 'admin_delete' is not in the allowed list" }
 ```
 
 ```typescript
 // Deny mode — listed tools are blocked
-const denylist = { mode: "deny" as const, tools: ["admin_*"] };
+const denylist = { mode: 'deny' as const, tools: ['admin_*'] };
 
-console.log(checkToolAccess("admin_delete", denylist));
+console.log(checkToolAccess('admin_delete', denylist));
 // → { allowed: false, matchedPattern: "admin_*" }
 
-console.log(checkToolAccess("glean_search", denylist));
+console.log(checkToolAccess('glean_search', denylist));
 // → { allowed: true }
 ```
 
@@ -55,34 +55,34 @@ console.log(checkToolAccess("glean_search", denylist));
 
 ### Allowlist Manager
 
-| Export | Description |
-|--------|-------------|
+| Export                                 | Description                                                 |
+| -------------------------------------- | ----------------------------------------------------------- |
 | `checkToolAccess(toolName, allowlist)` | Check if a tool is allowed. Returns `AllowlistCheckResult`. |
-| `matchesPattern(toolName, pattern)` | Test if a tool name matches a wildcard pattern |
-| `validateAllowlist(allowlist)` | Validate that an allowlist config is well-formed |
+| `matchesPattern(toolName, pattern)`    | Test if a tool name matches a wildcard pattern              |
+| `validateAllowlist(allowlist)`         | Validate that an allowlist config is well-formed            |
 
 ### Middleware
 
-| Export | Description |
-|--------|-------------|
+| Export                  | Description                                                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------ |
 | `allowlistMiddleware()` | Express middleware — checks tool access from `req.body.params.name`, returns 403 if denied |
 
 ### Dynamic Allowlist
 
-| Export | Description |
-|--------|-------------|
-| `updateAllowlist(tenantId, allowlist)` | Update allowlist with version tracking |
-| `getAllowlist(tenantId)` | Get current allowlist for a tenant |
-| `getAllowlistVersion(tenantId)` | Get version info: `{ version, updatedAt }` |
-| `rollbackAllowlist(tenantId)` | Rollback to the previous version |
-| `removeAllowlist(tenantId)` | Remove allowlist for a tenant |
+| Export                                 | Description                                |
+| -------------------------------------- | ------------------------------------------ |
+| `updateAllowlist(tenantId, allowlist)` | Update allowlist with version tracking     |
+| `getAllowlist(tenantId)`               | Get current allowlist for a tenant         |
+| `getAllowlistVersion(tenantId)`        | Get version info: `{ version, updatedAt }` |
+| `rollbackAllowlist(tenantId)`          | Rollback to the previous version           |
+| `removeAllowlist(tenantId)`            | Remove allowlist for a tenant              |
 
 ### Types
 
-| Type | Description |
-|------|-------------|
-| `AllowlistMode` | `'allow' \| 'deny'` |
-| `ToolAllowlist` | `{ mode: AllowlistMode, tools: string[] }` |
+| Type                   | Description                                                      |
+| ---------------------- | ---------------------------------------------------------------- |
+| `AllowlistMode`        | `'allow' \| 'deny'`                                              |
+| `ToolAllowlist`        | `{ mode: AllowlistMode, tools: string[] }`                       |
 | `AllowlistCheckResult` | `{ allowed: boolean, reason?: string, matchedPattern?: string }` |
 
 ### Allowlist Violation Response
@@ -106,11 +106,11 @@ When the middleware denies a tool, it returns:
 ### Express middleware integration
 
 ```typescript
-import { allowlistMiddleware } from "@reaatech/mcp-gateway-allowlist";
-import express from "express";
+import { allowlistMiddleware } from '@reaatech/mcp-gateway-allowlist';
+import express from 'express';
 
 const app = express();
-app.post("/mcp", allowlistMiddleware(), (req, res) => {
+app.post('/mcp', allowlistMiddleware(), (req, res) => {
   // Tool has been validated — safe to forward
 });
 ```
@@ -118,27 +118,27 @@ app.post("/mcp", allowlistMiddleware(), (req, res) => {
 ### Runtime allowlist management
 
 ```typescript
-import { updateAllowlist, getAllowlist, rollbackAllowlist } from "@reaatech/mcp-gateway-allowlist";
+import { updateAllowlist, getAllowlist, rollbackAllowlist } from '@reaatech/mcp-gateway-allowlist';
 
 // Update
-updateAllowlist("acme-corp", { mode: "allow", tools: ["glean_*", "serval_*"] });
+updateAllowlist('acme-corp', { mode: 'allow', tools: ['glean_*', 'serval_*'] });
 
 // Check current
-const current = getAllowlist("acme-corp");
+const current = getAllowlist('acme-corp');
 console.log(current); // { mode: "allow", tools: ["glean_*", "serval_*"] }
 
 // Rollback if needed
-const rolledBack = rollbackAllowlist("acme-corp");
+const rolledBack = rollbackAllowlist('acme-corp');
 ```
 
 ### Pattern matching examples
 
-| Pattern | Matches |
-|---------|---------|
-| `glean_*` | `glean_search`, `glean_chat`, `glean_index` |
-| `*_search` | `glean_search`, `serval_search`, `internal_search` |
-| `*` | Everything |
-| `glean_search\|serval_query` | Exact tool names (pipe-separated) |
+| Pattern                      | Matches                                            |
+| ---------------------------- | -------------------------------------------------- |
+| `glean_*`                    | `glean_search`, `glean_chat`, `glean_index`        |
+| `*_search`                   | `glean_search`, `serval_search`, `internal_search` |
+| `*`                          | Everything                                         |
+| `glean_search\|serval_query` | Exact tool names (pipe-separated)                  |
 
 ## Fastify
 
@@ -146,16 +146,16 @@ The tool-access check is framework-agnostic (`checkAllowlist(ctx)`); the Express
 middleware and the Fastify plugin are thin adapters over it.
 
 ```typescript
-import Fastify from "fastify";
-import { fastifyAuth } from "@reaatech/mcp-gateway-auth/fastify";
-import { fastifyAllowlist } from "@reaatech/mcp-gateway-allowlist/fastify";
+import Fastify from 'fastify';
+import { fastifyAuth } from '@reaatech/mcp-gateway-auth/fastify';
+import { fastifyAllowlist } from '@reaatech/mcp-gateway-allowlist/fastify';
 
 const app = Fastify();
 
-await app.register(fastifyAuth);       // resolves request.tenantId
-await app.register(fastifyAllowlist);  // reads it, gates tools/call
+await app.register(fastifyAuth); // resolves request.tenantId
+await app.register(fastifyAllowlist); // reads it, gates tools/call
 
-app.post("/mcp", async () => ({ ok: true }));
+app.post('/mcp', async () => ({ ok: true }));
 ```
 
 A blocked tool replies `403` with a JSON-RPC `-32601` body; non-`tools/call`

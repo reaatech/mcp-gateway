@@ -29,94 +29,94 @@ pnpm add @reaatech/mcp-gateway-audit
 ## Quick Start
 
 ```typescript
-import {
-  createAuditEvent,
-  ConsoleAuditLogger,
-  FileAuditLogger,
-} from "@reaatech/mcp-gateway-audit";
+import { createAuditEvent, ConsoleAuditLogger, FileAuditLogger } from '@reaatech/mcp-gateway-audit';
 
 // Console logger (development)
 const consoleLogger = new ConsoleAuditLogger();
-consoleLogger.log(createAuditEvent("tool.executed", {
-  requestId: "req-abc123",
-  tenantId: "acme-corp",
-  userId: "user-456",
-  tool: "glean_search",
-  success: true,
-  durationMs: 234,
-}));
+consoleLogger.log(
+  createAuditEvent('tool.executed', {
+    requestId: 'req-abc123',
+    tenantId: 'acme-corp',
+    userId: 'user-456',
+    tool: 'glean_search',
+    success: true,
+    durationMs: 234,
+  }),
+);
 
 // File logger (production)
-const fileLogger = new FileAuditLogger({ path: "/var/log/gateway/audit.json" });
-fileLogger.log(createAuditEvent("auth.failure", {
-  requestId: "req-def789",
-  metadata: { reason: "invalid_token" },
-}));
+const fileLogger = new FileAuditLogger({ path: '/var/log/gateway/audit.json' });
+fileLogger.log(
+  createAuditEvent('auth.failure', {
+    requestId: 'req-def789',
+    metadata: { reason: 'invalid_token' },
+  }),
+);
 ```
 
 ## API Reference
 
 ### Event Creation
 
-| Export | Description |
-|--------|-------------|
+| Export                          | Description                                                                |
+| ------------------------------- | -------------------------------------------------------------------------- |
 | `createAuditEvent(type, data?)` | Create a typed audit event with auto-generated ID, timestamp, and severity |
 
 ### Loggers
 
-| Export | Description |
-|--------|-------------|
-| `ConsoleAuditLogger` | Writes JSON events to `console.log` |
-| `FileAuditLogger` | Appends JSONL events to a file |
-| `CompositeAuditLogger` | Fans out to multiple logger backends |
-| `TamperEvidentLogger` | Wraps a logger with SHA-256 chain integrity |
-| `AuditLogger` | Type alias for the logger interface |
+| Export                 | Description                                 |
+| ---------------------- | ------------------------------------------- |
+| `ConsoleAuditLogger`   | Writes JSON events to `console.log`         |
+| `FileAuditLogger`      | Appends JSONL events to a file              |
+| `CompositeAuditLogger` | Fans out to multiple logger backends        |
+| `TamperEvidentLogger`  | Wraps a logger with SHA-256 chain integrity |
+| `AuditLogger`          | Type alias for the logger interface         |
 
 ### Storage
 
-| Export | Description |
-|--------|-------------|
-| `MemoryAuditStorage` | In-memory store with query capabilities |
-| `FileAuditStorage` | File-based store with append and query |
+| Export                           | Description                                     |
+| -------------------------------- | ----------------------------------------------- |
+| `MemoryAuditStorage`             | In-memory store with query capabilities         |
+| `FileAuditStorage`               | File-based store with append and query          |
 | `createAuditQueryService(store)` | Create a query service over any storage backend |
 
 ### Integrity
 
-| Export | Description |
-|--------|-------------|
-| `computeEventHash(event)` | Compute SHA-256 hash of an event |
+| Export                     | Description                               |
+| -------------------------- | ----------------------------------------- |
+| `computeEventHash(event)`  | Compute SHA-256 hash of an event          |
 | `verifyAuditChain(events)` | Verify the tamper-evident chain of events |
 
 ### Event Types
 
-| Export | Description |
-|--------|-------------|
-| `getEventTypeConfig(type)` | Get metadata for an event type |
-| `getEventSeverity(type)` | Get severity for an event type |
-| `EVENT_TYPE_CONFIGS` | Map of all event type configurations |
+| Export                     | Description                          |
+| -------------------------- | ------------------------------------ |
+| `getEventTypeConfig(type)` | Get metadata for an event type       |
+| `getEventSeverity(type)`   | Get severity for an event type       |
+| `EVENT_TYPE_CONFIGS`       | Map of all event type configurations |
 
 ### Event Types Reference
 
-| Event Type | Severity | Description |
-|------------|----------|-------------|
-| `auth.success` | low | Successful authentication |
-| `auth.failure` | medium | Failed authentication attempt |
-| `rate_limit.exceeded` | medium | Rate limit exceeded |
-| `allowlist.denied` | high | Tool access denied by allowlist |
-| `tool.executed` | low | Tool execution completed |
-| `cache.hit` | low | Cache served the response |
-| `cache.miss` | low | Cache miss — upstream was called |
-| `upstream.error` | high | Upstream server returned an error |
+| Event Type            | Severity | Description                       |
+| --------------------- | -------- | --------------------------------- |
+| `auth.success`        | low      | Successful authentication         |
+| `auth.failure`        | medium   | Failed authentication attempt     |
+| `rate_limit.exceeded` | medium   | Rate limit exceeded               |
+| `allowlist.denied`    | high     | Tool access denied by allowlist   |
+| `tool.executed`       | low      | Tool execution completed          |
+| `cache.hit`           | low      | Cache served the response         |
+| `cache.miss`          | low      | Cache miss — upstream was called  |
+| `upstream.error`      | high     | Upstream server returned an error |
 
 ### Types
 
-| Type | Description |
-|------|-------------|
-| `AuditEvent` | `{ id, timestamp, eventType, severity, tenantId?, userId?, requestId?, tool?, success?, durationMs?, cacheHit?, upstream?, metadata? }` |
-| `AuditEventType` | String union of all event types |
-| `AuditSeverity` | `'low' \| 'medium' \| 'high'` |
-| `AuditStorageType` | `'memory' \| 'file'` |
-| `AuditQueryParams` | `{ tenantId?, eventType?, startDate?, endDate?, limit?, success?, offset? }` |
+| Type               | Description                                                                                                                             |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `AuditEvent`       | `{ id, timestamp, eventType, severity, tenantId?, userId?, requestId?, tool?, success?, durationMs?, cacheHit?, upstream?, metadata? }` |
+| `AuditEventType`   | String union of all event types                                                                                                         |
+| `AuditSeverity`    | `'low' \| 'medium' \| 'high'`                                                                                                           |
+| `AuditStorageType` | `'memory' \| 'file'`                                                                                                                    |
+| `AuditQueryParams` | `{ tenantId?, eventType?, startDate?, endDate?, limit?, success?, offset? }`                                                            |
 
 ### Audit Log Format
 
@@ -142,31 +142,39 @@ fileLogger.log(createAuditEvent("auth.failure", {
 ### Composite logging (console + file)
 
 ```typescript
-import { ConsoleAuditLogger, FileAuditLogger, CompositeAuditLogger } from "@reaatech/mcp-gateway-audit";
+import {
+  ConsoleAuditLogger,
+  FileAuditLogger,
+  CompositeAuditLogger,
+} from '@reaatech/mcp-gateway-audit';
 
 const logger = new CompositeAuditLogger([
   new ConsoleAuditLogger(),
-  new FileAuditLogger({ path: "/var/log/gateway/audit.json" }),
+  new FileAuditLogger({ path: '/var/log/gateway/audit.json' }),
 ]);
 
-logger.log(createAuditEvent("auth.success", { tenantId: "acme-corp" }));
+logger.log(createAuditEvent('auth.success', { tenantId: 'acme-corp' }));
 // → Written to both console and file
 ```
 
 ### Tamper-evident audit chain
 
 ```typescript
-import { FileAuditLogger, TamperEvidentLogger, verifyAuditChain } from "@reaatech/mcp-gateway-audit";
+import {
+  FileAuditLogger,
+  TamperEvidentLogger,
+  verifyAuditChain,
+} from '@reaatech/mcp-gateway-audit';
 
-const baseLogger = new FileAuditLogger({ path: "./audit.json" });
+const baseLogger = new FileAuditLogger({ path: './audit.json' });
 const logger = new TamperEvidentLogger(baseLogger);
 
 // Log events — each gets a chain hash referencing the previous event
-logger.log(createAuditEvent("tool.executed", { tool: "glean_search" }));
-logger.log(createAuditEvent("tool.executed", { tool: "serval_query" }));
+logger.log(createAuditEvent('tool.executed', { tool: 'glean_search' }));
+logger.log(createAuditEvent('tool.executed', { tool: 'serval_query' }));
 
 // Verify integrity later
-const events = loadAuditLog("./audit.json");
+const events = loadAuditLog('./audit.json');
 const result = verifyAuditChain(events);
 console.log(result.valid, result.errors);
 ```
@@ -174,15 +182,15 @@ console.log(result.valid, result.errors);
 ### Querying audit logs
 
 ```typescript
-import { MemoryAuditStorage, createAuditQueryService } from "@reaatech/mcp-gateway-audit";
+import { MemoryAuditStorage, createAuditQueryService } from '@reaatech/mcp-gateway-audit';
 
 const storage = new MemoryAuditStorage();
 const query = createAuditQueryService(storage);
 
 const results = query({
-  tenantId: "acme-corp",
-  eventType: "auth.failure",
-  startDate: new Date("2026-01-01"),
+  tenantId: 'acme-corp',
+  eventType: 'auth.failure',
+  startDate: new Date('2026-01-01'),
   limit: 50,
 });
 
@@ -197,10 +205,10 @@ same core, and both default to a **silent sink** — nothing is written to stdou
 (reserved for the MCP JSON-RPC stream) unless you supply a `logger`.
 
 ```typescript
-import Fastify from "fastify";
-import { fastifyAuth } from "@reaatech/mcp-gateway-auth/fastify";
-import { ConsoleAuditLogger } from "@reaatech/mcp-gateway-audit";
-import { fastifyAudit } from "@reaatech/mcp-gateway-audit/fastify";
+import Fastify from 'fastify';
+import { fastifyAuth } from '@reaatech/mcp-gateway-auth/fastify';
+import { ConsoleAuditLogger } from '@reaatech/mcp-gateway-audit';
+import { fastifyAudit } from '@reaatech/mcp-gateway-audit/fastify';
 
 const app = Fastify();
 

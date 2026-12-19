@@ -33,12 +33,14 @@ export {
   stopWatching,
 } from './tenant-loader.js';
 // Upstream loader
+export type { SafeUpstreamUrl } from './upstream-loader.js';
 export {
   getHealthyUpstreams,
   getUpstreamByName,
   getUpstreams,
   getWeightedUpstreams,
   markUpstreamHealthy,
+  resolveUpstreamUrl,
   validateAllUpstreams,
   validateTenantUpstreams,
   validateUpstreamUrl,

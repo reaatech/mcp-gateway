@@ -35,41 +35,44 @@ import {
   getDeepHealth,
   registerProbe,
   createRedisProbe,
-} from "@reaatech/mcp-gateway-observability";
-import express from "express";
+} from '@reaatech/mcp-gateway-observability';
+import express from 'express';
 
 const app = express();
 
 // Liveness — quick check, always returns 200 if process is alive
-app.get("/health", (req, res) => res.json(getLiveness()));
+app.get('/health', (req, res) => res.json(getLiveness()));
 
 // Deep health — runs all registered probes
-app.get("/health/deep", async (req, res) => {
+app.get('/health/deep', async (req, res) => {
   const status = await getDeepHealth();
-  res.status(status.status === "unhealthy" ? 503 : 200).json(status);
+  res.status(status.status === 'unhealthy' ? 503 : 200).json(status);
 });
 
 // Register a custom probe
-registerProbe("redis", createRedisProbe(() => redis.ping()));
+registerProbe(
+  'redis',
+  createRedisProbe(() => redis.ping()),
+);
 ```
 
 ## API Reference
 
 ### Health Checks
 
-| Export | Description |
-|--------|-------------|
-| `registerProbe(name, probe)` | Register a named health probe function |
-| `unregisterProbe(name)` | Remove a registered probe |
-| `resetProbes()` | Clear all registered probes (for testing) |
-| `getLiveness()` | Returns `{ status: 'healthy', version, uptimeSeconds }` — always succeeds |
-| `getReadiness()` | Returns combined readiness status from all probes |
-| `getDeepHealth()` | Returns per-component health with individual latency timings |
-| `createRedisProbe(pingFn, timeoutMs?)` | Factory for Redis ping-based health probe |
-| `createUpstreamProbe(url, timeoutMs?)` | Factory for HTTP GET-based upstream health probe |
-| `HealthProbe` | `() => Promise<ComponentHealth>` |
-| `HealthStatus` | `{ status, version?, uptimeSeconds?, components? }` |
-| `ComponentHealth` | `{ status, message?, latencyMs? }` |
+| Export                                 | Description                                                               |
+| -------------------------------------- | ------------------------------------------------------------------------- |
+| `registerProbe(name, probe)`           | Register a named health probe function                                    |
+| `unregisterProbe(name)`                | Remove a registered probe                                                 |
+| `resetProbes()`                        | Clear all registered probes (for testing)                                 |
+| `getLiveness()`                        | Returns `{ status: 'healthy', version, uptimeSeconds }` — always succeeds |
+| `getReadiness()`                       | Returns combined readiness status from all probes                         |
+| `getDeepHealth()`                      | Returns per-component health with individual latency timings              |
+| `createRedisProbe(pingFn, timeoutMs?)` | Factory for Redis ping-based health probe                                 |
+| `createUpstreamProbe(url, timeoutMs?)` | Factory for HTTP GET-based upstream health probe                          |
+| `HealthProbe`                          | `() => Promise<ComponentHealth>`                                          |
+| `HealthStatus`                         | `{ status, version?, uptimeSeconds?, components? }`                       |
+| `ComponentHealth`                      | `{ status, message?, latencyMs? }`                                        |
 
 ### Metrics
 
@@ -77,55 +80,55 @@ All metrics use OpenTelemetry API. Meter name is `SERVICE_NAME` (`mcp-gateway`).
 
 #### Counters
 
-| Metric | Labels | Description |
-|--------|--------|-------------|
-| `gateway.requests.total` | `tenant_id`, `status` | Total requests processed |
-| `gateway.auth.attempts` | `method`, `result` | Auth attempts by type and outcome |
-| `gateway.auth.failures` | `reason` | Failed auth attempts |
-| `gateway.cache.hits` | `tool` | Cache hit count per tool |
-| `gateway.cache.misses` | `tool` | Cache miss count per tool |
-| `gateway.rate_limit.exceeded` | `tenant_id` | Rate limit exceeded count |
-| `gateway.allowlist.denied` | `tenant_id`, `tool` | Allowlist denial count |
-| `gateway.upstream.requests` | `upstream`, `method` | Upstream request count |
-| `gateway.upstream.errors` | `upstream`, `error_type` | Upstream error count |
-| `gateway.fanout.upstreams` | `strategy` | Fan-out upstream count |
-| `gateway.validation.errors` | `type` | Validation error count |
-| `gateway.audit.events` | `event_type` | Audit event count |
+| Metric                        | Labels                   | Description                       |
+| ----------------------------- | ------------------------ | --------------------------------- |
+| `gateway.requests.total`      | `tenant_id`, `status`    | Total requests processed          |
+| `gateway.auth.attempts`       | `method`, `result`       | Auth attempts by type and outcome |
+| `gateway.auth.failures`       | `reason`                 | Failed auth attempts              |
+| `gateway.cache.hits`          | `tool`                   | Cache hit count per tool          |
+| `gateway.cache.misses`        | `tool`                   | Cache miss count per tool         |
+| `gateway.rate_limit.exceeded` | `tenant_id`              | Rate limit exceeded count         |
+| `gateway.allowlist.denied`    | `tenant_id`, `tool`      | Allowlist denial count            |
+| `gateway.upstream.requests`   | `upstream`, `method`     | Upstream request count            |
+| `gateway.upstream.errors`     | `upstream`, `error_type` | Upstream error count              |
+| `gateway.fanout.upstreams`    | `strategy`               | Fan-out upstream count            |
+| `gateway.validation.errors`   | `type`                   | Validation error count            |
+| `gateway.audit.events`        | `event_type`             | Audit event count                 |
 
 #### Histograms
 
-| Metric | Labels | Description |
-|--------|--------|-------------|
+| Metric                         | Labels                | Description             |
+| ------------------------------ | --------------------- | ----------------------- |
 | `gateway.requests.duration_ms` | `tenant_id`, `method` | Request processing time |
-| `gateway.upstream.latency_ms` | `upstream` | Upstream call latency |
+| `gateway.upstream.latency_ms`  | `upstream`            | Upstream call latency   |
 
 #### Gauges
 
-| Metric | Labels | Description |
-|--------|--------|-------------|
-| `gateway.cache.size` | — | Current cache entry count |
+| Metric                         | Labels      | Description                 |
+| ------------------------------ | ----------- | --------------------------- |
+| `gateway.cache.size`           | —           | Current cache entry count   |
 | `gateway.rate_limit.remaining` | `tenant_id` | Remaining rate limit tokens |
 
 #### Utility
 
-| Export | Description |
-|--------|-------------|
+| Export                | Description                                |
+| --------------------- | ------------------------------------------ |
 | `resetMetricsState()` | Reset all metric values (for testing only) |
 
 ### Tracing
 
-| Export | Description |
-|--------|-------------|
-| `getTracer()` | Get the OpenTelemetry tracer |
+| Export                      | Description                               |
+| --------------------------- | ----------------------------------------- |
+| `getTracer()`               | Get the OpenTelemetry tracer              |
 | `startSpan(name, options?)` | Start a new span with standard attributes |
-| `endSpan(span, status?)` | End a span with optional status code |
+| `endSpan(span, status?)`    | End a span with optional status code      |
 
 ### OpenTelemetry Lifecycle
 
-| Export | Description |
-|--------|-------------|
-| `setupOTel()` | Initialize the OTel SDK (called automatically on import) |
-| `shutdownOTel()` | Gracefully shut down OTel (flush pending telemetry) |
+| Export           | Description                                              |
+| ---------------- | -------------------------------------------------------- |
+| `setupOTel()`    | Initialize the OTel SDK (called automatically on import) |
+| `shutdownOTel()` | Gracefully shut down OTel (flush pending telemetry)      |
 
 #### Auto-Init Behavior
 
@@ -146,15 +149,15 @@ node dist/index.js
 ### Custom health probe
 
 ```typescript
-import { registerProbe } from "@reaatech/mcp-gateway-observability";
+import { registerProbe } from '@reaatech/mcp-gateway-observability';
 
-registerProbe("database", async () => {
+registerProbe('database', async () => {
   const start = Date.now();
   try {
-    await db.query("SELECT 1");
-    return { status: "healthy", latencyMs: Date.now() - start };
+    await db.query('SELECT 1');
+    return { status: 'healthy', latencyMs: Date.now() - start };
   } catch (err) {
-    return { status: "unhealthy", message: err.message };
+    return { status: 'unhealthy', message: err.message };
   }
 });
 ```
@@ -162,9 +165,9 @@ registerProbe("database", async () => {
 ### Graceful shutdown with OTel flush
 
 ```typescript
-import { shutdownOTel } from "@reaatech/mcp-gateway-observability";
+import { shutdownOTel } from '@reaatech/mcp-gateway-observability';
 
-process.on("SIGTERM", async () => {
+process.on('SIGTERM', async () => {
   await shutdownOTel();
   process.exit(0);
 });

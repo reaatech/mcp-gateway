@@ -289,7 +289,7 @@ describe('connection-pool', () => {
   });
 });
 
-describe('health-checker', () => {
+describe('health-checker status transitions', () => {
   let healthChecker: HealthChecker;
 
   beforeEach(() => {
@@ -678,7 +678,7 @@ describe('sendUpstreamRequest', () => {
   });
 });
 
-describe('health-checker', () => {
+describe('health-checker status reporting', () => {
   let checker: HealthChecker;
 
   beforeEach(() => {

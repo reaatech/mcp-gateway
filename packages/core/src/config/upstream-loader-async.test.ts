@@ -34,7 +34,11 @@ describe('upstream-loader async SSRF validation', () => {
       maybeCallback?: unknown,
     ) => {
       const cb = (typeof optionsOrCallback === 'function' ? optionsOrCallback : maybeCallback) as
-        | ((err: Error | null, address: string, family: number) => void)
+        | ((
+            err: Error | null,
+            address: string | Array<{ address: string; family: number }>,
+            family: number,
+          ) => void)
         | undefined;
       cb?.(null, '10.0.0.7', 4);
       return {} as unknown as ReturnType<typeof dns.lookup>;
@@ -55,7 +59,11 @@ describe('upstream-loader async SSRF validation', () => {
       maybeCallback?: unknown,
     ) => {
       const cb = (typeof optionsOrCallback === 'function' ? optionsOrCallback : maybeCallback) as
-        | ((err: Error | null, address: string, family: number) => void)
+        | ((
+            err: Error | null,
+            address: string | Array<{ address: string; family: number }>,
+            family: number,
+          ) => void)
         | undefined;
       cb?.(null, '93.184.216.34', 4);
       return {} as unknown as ReturnType<typeof dns.lookup>;
@@ -113,7 +121,11 @@ describe('upstream-loader async SSRF validation', () => {
       maybeCallback?: unknown,
     ) => {
       const cb = (typeof optionsOrCallback === 'function' ? optionsOrCallback : maybeCallback) as
-        | ((err: Error | null, address: string, family: number) => void)
+        | ((
+            err: Error | null,
+            address: string | Array<{ address: string; family: number }>,
+            family: number,
+          ) => void)
         | undefined;
       cb?.(new Error('DNS not found'), '', 0);
       return {} as unknown as ReturnType<typeof dns.lookup>;
@@ -134,13 +146,13 @@ describe('upstream-loader async SSRF validation', () => {
       maybeCallback?: unknown,
     ) => {
       const cb = (typeof optionsOrCallback === 'function' ? optionsOrCallback : maybeCallback) as
-        | ((err: Error | null, address: string, family: number) => void)
+        | ((
+            err: Error | null,
+            address: string | Array<{ address: string; family: number }>,
+            family: number,
+          ) => void)
         | undefined;
-      if ((optionsOrCallback as { family?: number })?.family === 4) {
-        cb?.(new Error('No A record'), '', 0);
-        return {} as unknown as ReturnType<typeof dns.lookup>;
-      }
-      cb?.(null, 'fc00::1', 6);
+      cb?.(null, [{ address: 'fc00::1', family: 6 }], 6);
       return {} as unknown as ReturnType<typeof dns.lookup>;
     }) as unknown as typeof dns.lookup);
 
@@ -151,7 +163,7 @@ describe('upstream-loader async SSRF validation', () => {
     expect(result.reason).toContain('private IP');
   });
 
-  it('accepts hostnames resolving via IPv6 when IPv4 fails', async () => {
+  it('accepts hostnames resolving to public IPv6', async () => {
     const dns = await import('node:dns');
     vi.mocked(dns.lookup).mockImplementation(((
       _hostname: string,
@@ -159,13 +171,13 @@ describe('upstream-loader async SSRF validation', () => {
       maybeCallback?: unknown,
     ) => {
       const cb = (typeof optionsOrCallback === 'function' ? optionsOrCallback : maybeCallback) as
-        | ((err: Error | null, address: string, family: number) => void)
+        | ((
+            err: Error | null,
+            address: string | Array<{ address: string; family: number }>,
+            family: number,
+          ) => void)
         | undefined;
-      if ((optionsOrCallback as { family?: number })?.family === 4) {
-        cb?.(new Error('No A record'), '', 0);
-        return {} as unknown as ReturnType<typeof dns.lookup>;
-      }
-      cb?.(null, '2001:db8::1', 6);
+      cb?.(null, [{ address: '2001:4860:4860::8888', family: 6 }], 6);
       return {} as unknown as ReturnType<typeof dns.lookup>;
     }) as unknown as typeof dns.lookup);
 

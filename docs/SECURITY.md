@@ -63,7 +63,7 @@ Restrict tool access per tenant:
 ```yaml
 # tenants/acme-corp.yaml
 allowlist:
-  mode: "allow"  # Only listed tools allowed
+  mode: "allow" # Only listed tools allowed
   tools:
     - "glean_*"
     - "serval_*"
@@ -85,6 +85,7 @@ audit:
 ## SSRF Protection
 
 Upstream URLs are validated to reject:
+
 - `localhost` and `::1`
 - Private IP ranges (10.x, 172.16.x, 192.168.x)
 - Link-local (169.254.0.0/16)

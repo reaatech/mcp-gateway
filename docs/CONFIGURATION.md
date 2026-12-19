@@ -22,7 +22,7 @@ redis:
 rate_limits:
   default_requests_per_minute: 100
   default_requests_per_day: 10000
-  store: "redis"  # redis or memory
+  store: "redis" # redis or memory
 
 cache:
   enabled: true
@@ -65,7 +65,7 @@ rate_limits:
   burst_size: 50
 
 allowlist:
-  mode: "allow"  # allow = only listed tools allowed, deny = listed tools blocked
+  mode: "allow" # allow = only listed tools allowed, deny = listed tools blocked
   tools:
     - "glean_*"
     - "serval_*"
@@ -89,17 +89,17 @@ upstreams:
 
 ## Environment Variables
 
-| Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `PORT` | no | `8080` | HTTP listen port |
-| `NODE_ENV` | no | `development` | Environment name |
-| `REDIS_HOST` | yes | — | Redis host |
-| `REDIS_PORT` | no | `6379` | Redis port |
-| `REDIS_PASSWORD` | no | — | Redis password |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | no | — | OTel collector endpoint |
-| `LOG_LEVEL` | no | `info` | Log level |
-| `TENANT_CONFIG_DIR` | no | `./tenants` | Tenant config directory |
-| `GATEWAY_CONFIG_PATH` | no | `./gateway.yaml` | Gateway config path |
+| Variable                      | Required | Default          | Description             |
+| ----------------------------- | -------- | ---------------- | ----------------------- |
+| `PORT`                        | no       | `8080`           | HTTP listen port        |
+| `NODE_ENV`                    | no       | `development`    | Environment name        |
+| `REDIS_HOST`                  | yes      | —                | Redis host              |
+| `REDIS_PORT`                  | no       | `6379`           | Redis port              |
+| `REDIS_PASSWORD`              | no       | —                | Redis password          |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | no       | —                | OTel collector endpoint |
+| `LOG_LEVEL`                   | no       | `info`           | Log level               |
+| `TENANT_CONFIG_DIR`           | no       | `./tenants`      | Tenant config directory |
+| `GATEWAY_CONFIG_PATH`         | no       | `./gateway.yaml` | Gateway config path     |
 
 ## References
 

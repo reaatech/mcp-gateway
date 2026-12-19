@@ -93,6 +93,7 @@ npm test -- tests/unit/auth.test.ts
 ## Commit Messages
 
 Follow conventional commits:
+
 - `feat: add OAuth2 token introspection`
 - `fix: handle missing auth header`
 - `docs: update configuration reference`

@@ -34,12 +34,12 @@ npm install redis
 ## Quick Start
 
 ```typescript
-import { CacheManager, cacheMiddleware } from "@reaatech/mcp-gateway-cache";
-import express from "express";
+import { CacheManager, cacheMiddleware } from '@reaatech/mcp-gateway-cache';
+import express from 'express';
 
 // In-memory cache with 5-minute default TTL
 const cache = new CacheManager({
-  store: "memory",
+  store: 'memory',
   ttlSeconds: 300,
 });
 
@@ -49,20 +49,17 @@ app.use(cacheMiddleware(cache));
 
 ```typescript
 // Redis-backed cache with per-tool strategies
-import { createClient } from "redis";
-import { CacheManager, DEFAULT_CACHE_STRATEGIES } from "@reaatech/mcp-gateway-cache";
+import { createClient } from 'redis';
+import { CacheManager, DEFAULT_CACHE_STRATEGIES } from '@reaatech/mcp-gateway-cache';
 
-const redis = createClient({ url: "redis://localhost:6379" });
+const redis = createClient({ url: 'redis://localhost:6379' });
 await redis.connect();
 
 const cache = new CacheManager({
-  store: "redis",
+  store: 'redis',
   redisClient: redis,
   ttlSeconds: 300,
-  strategies: [
-    ...DEFAULT_CACHE_STRATEGIES,
-    { tools: ["my_custom_tool"], ttlSeconds: 120 },
-  ],
+  strategies: [...DEFAULT_CACHE_STRATEGIES, { tools: ['my_custom_tool'], ttlSeconds: 120 }],
 });
 ```
 
@@ -70,32 +67,32 @@ const cache = new CacheManager({
 
 ### `CacheManager` (class)
 
-| Method | Description |
-|--------|-------------|
-| `get(key)` | Retrieve a cached response |
-| `set(key, value, toolName?)` | Store a response (respects per-tool TTL) |
-| `delete(key)` | Remove a specific entry |
-| `clear()` | Clear all entries |
-| `getStats()` | Get cache statistics |
-| `getTtlForTool(toolName)` | Get TTL for a specific tool |
-| `shouldBypass(headers)` | Check `Cache-Control` header for bypass |
-| `generateKey(method, params, tenantId)` | Generate a cache key |
-| `setStrategies(strategies)` | Update cache strategies at runtime |
-| `isEnabled` | Whether caching is enabled |
+| Method                                  | Description                              |
+| --------------------------------------- | ---------------------------------------- |
+| `get(key)`                              | Retrieve a cached response               |
+| `set(key, value, toolName?)`            | Store a response (respects per-tool TTL) |
+| `delete(key)`                           | Remove a specific entry                  |
+| `clear()`                               | Clear all entries                        |
+| `getStats()`                            | Get cache statistics                     |
+| `getTtlForTool(toolName)`               | Get TTL for a specific tool              |
+| `shouldBypass(headers)`                 | Check `Cache-Control` header for bypass  |
+| `generateKey(method, params, tenantId)` | Generate a cache key                     |
+| `setStrategies(strategies)`             | Update cache strategies at runtime       |
+| `isEnabled`                             | Whether caching is enabled               |
 
 ### `MemoryCache` (class)
 
 In-memory LRU cache. Same interface as `CacheManager` minus tools/strategies.
 
-| Method | Description |
-|--------|-------------|
-| `get(key)` | Retrieve a cached entry |
-| `set(key, value, ttlMs?)` | Store an entry |
-| `delete(key)` | Remove an entry |
-| `has(key)` | Check if key exists |
-| `clear()` | Clear all entries |
-| `getStats()` | Get stats: `hits`, `misses`, `size`, `evictions` |
-| `static generateKey(...)` | Utility to generate hash keys |
+| Method                    | Description                                      |
+| ------------------------- | ------------------------------------------------ |
+| `get(key)`                | Retrieve a cached entry                          |
+| `set(key, value, ttlMs?)` | Store an entry                                   |
+| `delete(key)`             | Remove an entry                                  |
+| `has(key)`                | Check if key exists                              |
+| `clear()`                 | Clear all entries                                |
+| `getStats()`              | Get stats: `hits`, `misses`, `size`, `evictions` |
+| `static generateKey(...)` | Utility to generate hash keys                    |
 
 ### `RedisCache` (class)
 
@@ -105,33 +102,33 @@ Same interface as `MemoryCache`. Constructor takes a Redis client.
 
 ### Cache Strategies
 
-| Export | Description |
-|--------|-------------|
-| `createCacheStrategies(config?)` | Create strategies array from config |
-| `shouldCacheTool(toolName, strategies)` | Check if tool matches any strategy |
-| `DEFAULT_CACHE_STRATEGIES` | Built-in defaults: `glean_search`/`serval_query` (60s), `*_static`/`*_readonly` (3600s) |
+| Export                                  | Description                                                                             |
+| --------------------------------------- | --------------------------------------------------------------------------------------- |
+| `createCacheStrategies(config?)`        | Create strategies array from config                                                     |
+| `shouldCacheTool(toolName, strategies)` | Check if tool matches any strategy                                                      |
+| `DEFAULT_CACHE_STRATEGIES`              | Built-in defaults: `glean_search`/`serval_query` (60s), `*_static`/`*_readonly` (3600s) |
 
 ### Middleware
 
-| Export | Description |
-|--------|-------------|
+| Export                          | Description                                                                 |
+| ------------------------------- | --------------------------------------------------------------------------- |
 | `cacheMiddleware(cacheManager)` | Express middleware — checks cache, sets `X-Cache` headers, caches responses |
 
 ### Types
 
-| Type | Description |
-|------|-------------|
-| `CacheEntry` | `{ key, value, expiresAt, createdAt, tool?, tenantId? }` |
-| `CacheConfig` | `{ enabled, defaultTtlSeconds, maxEntries?, store, redisClient? }` |
-| `CacheStats` | `{ hits, misses, size, evictions }` |
-| `ToolCacheStrategy` | `{ tools: string[], ttlSeconds: number }` |
+| Type                | Description                                                        |
+| ------------------- | ------------------------------------------------------------------ |
+| `CacheEntry`        | `{ key, value, expiresAt, createdAt, tool?, tenantId? }`           |
+| `CacheConfig`       | `{ enabled, defaultTtlSeconds, maxEntries?, store, redisClient? }` |
+| `CacheStats`        | `{ hits, misses, size, evictions }`                                |
+| `ToolCacheStrategy` | `{ tools: string[], ttlSeconds: number }`                          |
 
 ## Cache Response Headers
 
-| Header | Description |
-|--------|-------------|
-| `X-Cache` | `HIT` or `MISS` |
-| `X-Cache-TTL` | Remaining TTL in seconds |
+| Header        | Description                    |
+| ------------- | ------------------------------ |
+| `X-Cache`     | `HIT` or `MISS`                |
+| `X-Cache-TTL` | Remaining TTL in seconds       |
 | `X-Cache-Key` | Cache key used (for debugging) |
 
 ## Usage Patterns
@@ -150,14 +147,14 @@ fetch("/mcp", {
 ### Programmatic cache usage
 
 ```typescript
-import { MemoryCache } from "@reaatech/mcp-gateway-cache";
+import { MemoryCache } from '@reaatech/mcp-gateway-cache';
 
 const cache = new MemoryCache({ maxEntries: 1000 });
-await cache.set("key1", { result: "cached data" }, 60000);
+await cache.set('key1', { result: 'cached data' }, 60000);
 
-const entry = await cache.get("key1");
+const entry = await cache.get('key1');
 console.log(entry?.value.result); // "cached data"
-console.log(cache.getStats());   // { hits: 1, misses: 0, size: 1, evictions: 0 }
+console.log(cache.getStats()); // { hits: 1, misses: 0, size: 1, evictions: 0 }
 ```
 
 ## Fastify
@@ -167,10 +164,10 @@ The cache orchestration is framework-agnostic (`cacheLookup` / `cacheStore` over
 Fastify plugin wires the existing `RedisCache` so the Fastify path is **Redis-backed**.
 
 ```typescript
-import Fastify from "fastify";
-import { fastifyAuth } from "@reaatech/mcp-gateway-auth/fastify";
-import { RedisCache } from "@reaatech/mcp-gateway-cache";
-import { fastifyCache } from "@reaatech/mcp-gateway-cache/fastify";
+import Fastify from 'fastify';
+import { fastifyAuth } from '@reaatech/mcp-gateway-auth/fastify';
+import { RedisCache } from '@reaatech/mcp-gateway-cache';
+import { fastifyCache } from '@reaatech/mcp-gateway-cache/fastify';
 
 const app = Fastify();
 const redis = new RedisCache(redisClient);
@@ -181,7 +178,7 @@ await app.register(fastifyCache, {
   config: { enabled: true, defaultTtlSeconds: 300 },
 });
 
-app.post("/mcp", async () => callUpstream());
+app.post('/mcp', async () => callUpstream());
 ```
 
 On a cache **HIT** the plugin calls `reply.hijack()` and writes the stored

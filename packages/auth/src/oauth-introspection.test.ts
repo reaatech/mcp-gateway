@@ -186,6 +186,44 @@ describe('introspectToken', () => {
     expect(result.context).toBeDefined();
   });
 
+  it('does not reuse an active token cache entry across tenants', async () => {
+    const { introspectToken, clearIntrospectionCache } = await import('./oauth-introspection.js');
+    clearIntrospectionCache();
+
+    global.fetch = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ active: true, scope: 'read', sub: 'tenant-a-user' }),
+      })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ active: false }) });
+
+    const first = await introspectToken('shared-token', testTenant);
+    const second = await introspectToken('shared-token', {
+      ...testTenant,
+      tenantId: 'other-tenant',
+    });
+
+    expect(first.valid).toBe(true);
+    expect(second.valid).toBe(false);
+    expect(second.error).toContain('inactive');
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it('rejects an active introspection response whose token is already expired', async () => {
+    const { introspectToken, clearIntrospectionCache } = await import('./oauth-introspection.js');
+    clearIntrospectionCache();
+
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ active: true, exp: Math.floor(Date.now() / 1000) - 1 }),
+    });
+
+    const result = await introspectToken('expired-token', testTenant);
+    expect(result.valid).toBe(false);
+    expect(result.error).toContain('expired');
+  });
+
   it('serves cached inactive result', async () => {
     const { introspectToken, clearIntrospectionCache } = await import('./oauth-introspection.js');
     clearIntrospectionCache();

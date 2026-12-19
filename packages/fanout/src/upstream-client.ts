@@ -1,9 +1,6 @@
-/**
- * mcp-gateway — Upstream MCP Client
- * Sends JSON-RPC requests to upstream MCP servers
- */
-
-import { validateUpstreamUrlAsync } from '@reaatech/mcp-gateway-core';
+import { lookup as dnsLookup } from 'node:dns';
+import { resolveUpstreamUrl } from '@reaatech/mcp-gateway-core';
+import { Agent } from 'undici';
 import type {
   JsonRpcRequest,
   JsonRpcResponse,
@@ -11,9 +8,6 @@ import type {
   UpstreamConfig,
 } from './types.js';
 
-/**
- * Create a JSON-RPC request
- */
 let requestIdCounter = 0;
 
 export function createJsonRpcRequest(
@@ -29,83 +23,97 @@ export function createJsonRpcRequest(
   };
 }
 
-/**
- * Send a request to an upstream MCP server
- */
+async function sendPinnedRequest(
+  initialUrl: string,
+  request: JsonRpcRequest,
+  signal: AbortSignal,
+): Promise<{ response: Response; data?: JsonRpcResponse }> {
+  let currentUrl = initialUrl;
+
+  for (let redirects = 0; redirects <= 5; redirects++) {
+    const safe = await resolveUpstreamUrl(currentUrl);
+    const originalHost = new URL(currentUrl).hostname.replace(/^\[|\]$/g, '');
+    const dispatcher = new Agent({
+      connect: {
+        lookup: (hostname, options, callback) => {
+          const normalized = hostname.replace(/^\[|\]$/g, '');
+          if (normalized === originalHost) {
+            callback(null, safe.resolvedIp, safe.family);
+            return;
+          }
+          dnsLookup(hostname, options, callback);
+        },
+      },
+    });
+
+    try {
+      const response = await fetch(currentUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(request),
+        signal,
+        redirect: 'manual',
+        dispatcher,
+      } as RequestInit & { dispatcher: Agent });
+
+      if (response.status >= 300 && response.status < 400) {
+        const location = response.headers.get('location');
+        await response.body?.cancel();
+        if (!location) return { response };
+        if (response.status !== 307 && response.status !== 308) {
+          throw new Error('Upstream redirects must preserve the POST method');
+        }
+        if (redirects === 5) throw new Error('Too many upstream redirects');
+        currentUrl = new URL(location, currentUrl).toString();
+        continue;
+      }
+
+      const data = response.ok ? ((await response.json()) as JsonRpcResponse) : undefined;
+      return { response, data };
+    } finally {
+      await dispatcher.close();
+    }
+  }
+
+  throw new Error('Too many upstream redirects');
+}
+
 export async function sendUpstreamRequest(
   config: UpstreamConfig,
   request: JsonRpcRequest,
 ): Promise<UpstreamCallResponse> {
   const startTime = Date.now();
   const timeout = config.timeoutMs ?? 30000;
-
-  // Validate URL for SSRF protection before making request
-  const urlValidation = await validateUpstreamUrlAsync(config.url);
-  if (!urlValidation.valid) {
-    const errorMsg = urlValidation.reason ?? 'Invalid upstream URL';
-    return {
-      upstream: config.name,
-      response: {
-        jsonrpc: '2.0',
-        id: request.id,
-        error: {
-          code: -32000,
-          message: errorMsg,
-        },
-      },
-      durationMs: Date.now() - startTime,
-      success: false,
-      error: errorMsg,
-    };
-  }
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeout);
 
   try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), timeout);
-
-    let response: Response;
-    try {
-      response = await fetch(`${config.url}/mcp`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(request),
-        signal: controller.signal,
-      });
-    } finally {
-      clearTimeout(timeoutId);
-    }
+    const endpoint = `${config.url.replace(/\/+$/, '')}/mcp`;
+    const { response, data } = await sendPinnedRequest(endpoint, request, controller.signal);
 
     if (!response.ok) {
-      const durationMs = Date.now() - startTime;
+      const error = `HTTP ${response.status}: ${response.statusText}`;
       return {
         upstream: config.name,
         response: {
           jsonrpc: '2.0',
           id: request.id,
-          error: {
-            code: -32000,
-            message: `HTTP ${response.status}: ${response.statusText}`,
-          },
+          error: { code: -32000, message: error },
         },
-        durationMs,
+        durationMs: Date.now() - startTime,
         success: false,
-        error: `HTTP ${response.status}: ${response.statusText}`,
+        error,
       };
     }
 
-    const data = (await response.json()) as JsonRpcResponse;
-    const durationMs = Date.now() - startTime;
-
+    if (!data) throw new Error('Upstream returned an empty response');
     return {
       upstream: config.name,
       response: data,
-      durationMs,
+      durationMs: Date.now() - startTime,
       success: !data.error,
     };
   } catch (error) {
-    const durationMs = Date.now() - startTime;
     const isAbort =
       error instanceof Error &&
       (error.name === 'AbortError' ||
@@ -122,14 +130,13 @@ export async function sendUpstreamRequest(
       response: {
         jsonrpc: '2.0',
         id: request.id,
-        error: {
-          code: -32000,
-          message: message === 'The operation was aborted.' ? 'Request timeout' : message,
-        },
+        error: { code: -32000, message },
       },
-      durationMs,
+      durationMs: Date.now() - startTime,
       success: false,
       error: message,
     };
+  } finally {
+    clearTimeout(timeoutId);
   }
 }

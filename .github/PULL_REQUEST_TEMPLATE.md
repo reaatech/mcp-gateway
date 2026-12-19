@@ -1,24 +1,27 @@
 ## Description
 
-<!-- Provide a brief description of the changes in this PR -->
+Brief description of changes.
 
 ## Type of Change
 
 - [ ] Bug fix
 - [ ] New feature
 - [ ] Breaking change
+- [ ] Security fix
+- [ ] Dependency / toolchain update
+- [ ] CI / release
 - [ ] Documentation update
+
+## Testing
+
+- [ ] Tests added/updated
+- [ ] All tests pass (`pnpm test`)
+- [ ] Coverage meets requirements (`pnpm test:coverage`)
 
 ## Checklist
 
-- [ ] I have read the [CONTRIBUTING](CONTRIBUTING.md) guide
-- [ ] My code follows the project's coding style
-- [ ] I have added tests that prove my fix/feature
-- [ ] All new and existing tests pass
-- [ ] I have updated the documentation accordingly
-- [ ] I have checked for proprietary references (must be zero)
-- [ ] I have checked for hardcoded values (must be zero)
-
-## Related Issues
-
-<!-- Link any related issues here -->
+- [ ] Code follows project style guidelines (`pnpm lint`, `pnpm format:check`)
+- [ ] TypeScript compiles without errors (`pnpm typecheck`)
+- [ ] Changeset added for every published package this changes (`pnpm changeset`)
+- [ ] Self-review completed
+- [ ] Documentation updated

@@ -82,10 +82,10 @@ npx mcp-gateway start --port 8080 --config gateway.yaml
 Or programmatically:
 
 ```typescript
-import { createApp } from "@reaatech/mcp-gateway-gateway";
+import { createApp } from '@reaatech/mcp-gateway-gateway';
 
 const gateway = createApp();
-gateway.app.listen(8080, () => console.log("Gateway listening on :8080"));
+gateway.app.listen(8080, () => console.log('Gateway listening on :8080'));
 ```
 
 ## Framework support (Express + Fastify)
@@ -96,24 +96,24 @@ plugin under the `./fastify` subpath. `fastify` is an optional peer dependency, 
 Express-only consumers never pull it in.
 
 ```typescript
-import Fastify from "fastify";
-import { fastifyAuth } from "@reaatech/mcp-gateway-auth/fastify";
-import { fastifyRateLimit } from "@reaatech/mcp-gateway-rate-limit/fastify";
-import { fastifyAllowlist } from "@reaatech/mcp-gateway-allowlist/fastify";
-import { fastifyAudit } from "@reaatech/mcp-gateway-audit/fastify";
-import { fastifyCache } from "@reaatech/mcp-gateway-cache/fastify";
+import Fastify from 'fastify';
+import { fastifyAuth } from '@reaatech/mcp-gateway-auth/fastify';
+import { fastifyRateLimit } from '@reaatech/mcp-gateway-rate-limit/fastify';
+import { fastifyAllowlist } from '@reaatech/mcp-gateway-allowlist/fastify';
+import { fastifyAudit } from '@reaatech/mcp-gateway-audit/fastify';
+import { fastifyCache } from '@reaatech/mcp-gateway-cache/fastify';
 
 const app = Fastify();
 
 // Register in the same order as the Express pipeline so the tenant resolved by
 // auth flows through every later stage:
-await app.register(fastifyAuth);                    // decorates request.tenantId
+await app.register(fastifyAuth); // decorates request.tenantId
 await app.register(fastifyRateLimit, { limiter });
 await app.register(fastifyAllowlist);
 await app.register(fastifyAudit, { logger });
 await app.register(fastifyCache, { redis, config }); // Redis-backed
 
-app.post("/mcp", async (request) => handleMcp(request));
+app.post('/mcp', async (request) => handleMcp(request));
 ```
 
 **Recommended order:** `auth → rate-limit → allowlist → audit → cache`. Downstream
@@ -124,18 +124,18 @@ path reads `req.authContext`. See each package's README and
 
 ## Packages
 
-| Package | Description |
-|---------|-------------|
-| [`@reaatech/mcp-gateway-core`](./packages/core) | Types, schemas, config loading, logging, and utilities |
-| [`@reaatech/mcp-gateway-auth`](./packages/auth) | API key, JWT, OAuth2, and OIDC authentication |
-| [`@reaatech/mcp-gateway-rate-limit`](./packages/rate-limit) | Per-tenant rate limiting with token bucket algorithm |
-| [`@reaatech/mcp-gateway-cache`](./packages/cache) | Redis/in-memory response caching with per-tool TTL strategies |
-| [`@reaatech/mcp-gateway-allowlist`](./packages/allowlist) | Per-tenant tool access control with wildcard patterns |
-| [`@reaatech/mcp-gateway-validation`](./packages/validation) | JSON Schema validation for MCP protocol messages |
-| [`@reaatech/mcp-gateway-fanout`](./packages/fanout) | Multi-upstream fan-out routing and MCP client connections |
-| [`@reaatech/mcp-gateway-audit`](./packages/audit) | Compliance audit trail with tamper-evident chaining |
-| [`@reaatech/mcp-gateway-observability`](./packages/observability) | OpenTelemetry tracing, metrics, and health checks |
-| [`@reaatech/mcp-gateway-gateway`](./packages/gateway) | Full Express 5 gateway server with CLI |
+| Package                                                           | Description                                                   |
+| ----------------------------------------------------------------- | ------------------------------------------------------------- |
+| [`@reaatech/mcp-gateway-core`](./packages/core)                   | Types, schemas, config loading, logging, and utilities        |
+| [`@reaatech/mcp-gateway-auth`](./packages/auth)                   | API key, JWT, OAuth2, and OIDC authentication                 |
+| [`@reaatech/mcp-gateway-rate-limit`](./packages/rate-limit)       | Per-tenant rate limiting with token bucket algorithm          |
+| [`@reaatech/mcp-gateway-cache`](./packages/cache)                 | Redis/in-memory response caching with per-tool TTL strategies |
+| [`@reaatech/mcp-gateway-allowlist`](./packages/allowlist)         | Per-tenant tool access control with wildcard patterns         |
+| [`@reaatech/mcp-gateway-validation`](./packages/validation)       | JSON Schema validation for MCP protocol messages              |
+| [`@reaatech/mcp-gateway-fanout`](./packages/fanout)               | Multi-upstream fan-out routing and MCP client connections     |
+| [`@reaatech/mcp-gateway-audit`](./packages/audit)                 | Compliance audit trail with tamper-evident chaining           |
+| [`@reaatech/mcp-gateway-observability`](./packages/observability) | OpenTelemetry tracing, metrics, and health checks             |
+| [`@reaatech/mcp-gateway-gateway`](./packages/gateway)             | Full Express 5 gateway server with CLI                        |
 
 ## Documentation
 

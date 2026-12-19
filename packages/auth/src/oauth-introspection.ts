@@ -96,7 +96,8 @@ export async function introspectToken(
 
   // Check cache first
   const tokenFingerprint = generateTokenFingerprintSync(token);
-  const cached = introspectionCache.get(tokenFingerprint);
+  const tokenCacheKey = `${tenantConfig.tenantId}:${oauthConfig.introspectionUrl}:${tokenFingerprint}`;
+  const cached = introspectionCache.get(tokenCacheKey);
   if (cached && Date.now() < cached.expiresAt) {
     if (cached.active && cached.context) {
       return { valid: true, context: cached.context };
@@ -130,16 +131,21 @@ export async function introspectToken(
     // Make introspection request
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 5000);
-    const response = await fetch(oauthConfig.introspectionUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}`,
-      },
-      body,
-      signal: controller.signal,
-    });
-    clearTimeout(timeoutId);
+    const response = await (async () => {
+      try {
+        return await fetch(oauthConfig.introspectionUrl, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            Authorization: `Basic ${Buffer.from(`${clientId}:${clientSecret}`).toString('base64')}`,
+          },
+          body,
+          signal: controller.signal,
+        });
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    })();
 
     if (!response.ok) {
       return {
@@ -154,7 +160,7 @@ export async function introspectToken(
       // Cache inactive result
       const cacheTtl = (oauthConfig.cacheTtlSeconds ?? DEFAULT_CACHE_TTL_SECONDS) * 1000;
       ensureCacheCapacity();
-      introspectionCache.set(tokenFingerprint, {
+      introspectionCache.set(tokenCacheKey, {
         active: false,
         expiresAt: Date.now() + cacheTtl,
       });
@@ -180,12 +186,19 @@ export async function introspectToken(
       context.subject = result.sub;
     }
 
-    // Cache active result
+    // Cache active result only until the token itself expires.
+    const now = Date.now();
+    if (context.expiresAt !== undefined && context.expiresAt <= now) {
+      return { valid: false, error: 'Token has expired' };
+    }
     const cacheTtl = (oauthConfig.cacheTtlSeconds ?? DEFAULT_CACHE_TTL_SECONDS) * 1000;
+    const cacheExpiresAt = context.expiresAt
+      ? Math.min(now + cacheTtl, context.expiresAt)
+      : now + cacheTtl;
     ensureCacheCapacity();
-    introspectionCache.set(tokenFingerprint, {
+    introspectionCache.set(tokenCacheKey, {
       active: true,
-      expiresAt: Date.now() + cacheTtl,
+      expiresAt: cacheExpiresAt,
       context,
     });
 

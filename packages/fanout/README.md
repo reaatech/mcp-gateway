@@ -31,18 +31,15 @@ pnpm add @reaatech/mcp-gateway-fanout
 ## Quick Start
 
 ```typescript
-import {
-  executeFanout,
-  setUpstreamCaller,
-} from "@reaatech/mcp-gateway-fanout";
+import { executeFanout, setUpstreamCaller } from '@reaatech/mcp-gateway-fanout';
 
 const upstreams = [
-  { name: "primary", url: "https://mcp-server-1.example.com", weight: 0.7 },
-  { name: "secondary", url: "https://mcp-server-2.example.com", weight: 0.3 },
+  { name: 'primary', url: 'https://mcp-server-1.example.com', weight: 0.7 },
+  { name: 'secondary', url: 'https://mcp-server-2.example.com', weight: 0.3 },
 ];
 
 // Fan-out with first-success strategy (return first valid response)
-const result = await executeFanout(upstreams, request, "first-success");
+const result = await executeFanout(upstreams, request, 'first-success');
 console.log(`Contacted ${result.upstreamsContacted} upstreams, ${result.successful} succeeded`);
 ```
 
@@ -50,83 +47,83 @@ console.log(`Contacted ${result.upstreamsContacted} upstreams, ${result.successf
 
 ### Fan-out Router
 
-| Export | Description |
-|--------|-------------|
-| `executeFanout(upstreams, request, strategy?, timeoutMs?)` | Fan-out to multiple upstreams |
-| `executeFanoutFirstSuccess(upstreams, request, timeoutMs?)` | Fan-out, return first success |
-| `setUpstreamCaller(caller)` | Inject custom upstream caller (for tests) |
-| `resetUpstreamCaller()` | Restore default caller |
-| `UpstreamCaller` | `(upstream, request, timeoutMs?) => Promise<UpstreamResponse>` |
+| Export                                                      | Description                                                    |
+| ----------------------------------------------------------- | -------------------------------------------------------------- |
+| `executeFanout(upstreams, request, strategy?, timeoutMs?)`  | Fan-out to multiple upstreams                                  |
+| `executeFanoutFirstSuccess(upstreams, request, timeoutMs?)` | Fan-out, return first success                                  |
+| `setUpstreamCaller(caller)`                                 | Inject custom upstream caller (for tests)                      |
+| `resetUpstreamCaller()`                                     | Restore default caller                                         |
+| `UpstreamCaller`                                            | `(upstream, request, timeoutMs?) => Promise<UpstreamResponse>` |
 
 ### Aggregation Strategies
 
-| Strategy | Behavior |
-|----------|----------|
+| Strategy        | Behavior                                   |
+| --------------- | ------------------------------------------ |
 | `first-success` | Return first valid response, cancel others |
-| `all-wait` | Wait for all responses, return aggregated |
-| `majority-vote` | Return consensus from multiple upstreams |
+| `all-wait`      | Wait for all responses, return aggregated  |
+| `majority-vote` | Return consensus from multiple upstreams   |
 
 ### Upstream Selector
 
-| Export | Description |
-|--------|-------------|
+| Export                                  | Description                  |
+| --------------------------------------- | ---------------------------- |
 | `selectUpstreams(upstreams, strategy?)` | Select upstreams by strategy |
-| `selectRoundRobin(upstreams)` | Round-robin selection |
-| `selectWeightedRandom(upstreams)` | Weighted random selection |
-| `selectByHealth(upstreams)` | Order by health status |
+| `selectRoundRobin(upstreams)`           | Round-robin selection        |
+| `selectWeightedRandom(upstreams)`       | Weighted random selection    |
+| `selectByHealth(upstreams)`             | Order by health status       |
 
 ### Failover Handler
 
-| Export | Description |
-|--------|-------------|
-| `isCircuitOpen(upstreamName)` | Check if circuit breaker is open |
-| `recordFailure(upstreamName)` | Record a failure for an upstream |
-| `recordSuccess(upstreamName)` | Record a success (closes circuit) |
-| `retryWithBackoff(fn, config?)` | Retry with exponential backoff + jitter |
-| `filterHealthyUpstreams(upstreams)` | Filter out unhealthy upstreams |
+| Export                              | Description                             |
+| ----------------------------------- | --------------------------------------- |
+| `isCircuitOpen(upstreamName)`       | Check if circuit breaker is open        |
+| `recordFailure(upstreamName)`       | Record a failure for an upstream        |
+| `recordSuccess(upstreamName)`       | Record a success (closes circuit)       |
+| `retryWithBackoff(fn, config?)`     | Retry with exponential backoff + jitter |
+| `filterHealthyUpstreams(upstreams)` | Filter out unhealthy upstreams          |
 
 ### Upstream Client
 
-| Export | Description |
-|--------|-------------|
-| `createJsonRpcRequest(method, params?, id?)` | Create a JSON-RPC 2.0 request object |
-| `sendUpstreamRequest(config, request)` | Send a request to an upstream MCP server |
+| Export                                       | Description                              |
+| -------------------------------------------- | ---------------------------------------- |
+| `createJsonRpcRequest(method, params?, id?)` | Create a JSON-RPC 2.0 request object     |
+| `sendUpstreamRequest(config, request)`       | Send a request to an upstream MCP server |
 
 ### Retry Logic
 
-| Export | Description |
-|--------|-------------|
-| `sendWithRetry(config, request, retryConfig?, options?)` | Send with retries and optional idempotency key |
-| `calculateBackoff(attempt, config)` | Calculate delay for exponential backoff |
-| `isRetryableError(response)` | Check if error is retryable (5xx, timeout, network) |
-| `DEFAULT_RETRY_CONFIG` | Default: 3 retries, 100ms base, 30s max, jitter |
+| Export                                                   | Description                                         |
+| -------------------------------------------------------- | --------------------------------------------------- |
+| `sendWithRetry(config, request, retryConfig?, options?)` | Send with retries and optional idempotency key      |
+| `calculateBackoff(attempt, config)`                      | Calculate delay for exponential backoff             |
+| `isRetryableError(response)`                             | Check if error is retryable (5xx, timeout, network) |
+| `DEFAULT_RETRY_CONFIG`                                   | Default: 3 retries, 100ms base, 30s max, jitter     |
 
 ### Health Checker
 
-| Export | Description |
-|--------|-------------|
-| `HealthChecker` | Periodic health probe manager |
+| Export                        | Description                                    |
+| ----------------------------- | ---------------------------------------------- |
+| `HealthChecker`               | Periodic health probe manager                  |
 | `DEFAULT_HEALTH_CHECK_CONFIG` | Default: 30s interval, 5s timeout, 3 threshold |
 
 ### Connection Pool
 
-| Export | Description |
-|--------|-------------|
-| `ConnectionPool` | HTTP Keep-Alive connection pool |
+| Export                | Description                                            |
+| --------------------- | ------------------------------------------------------ |
+| `ConnectionPool`      | HTTP Keep-Alive connection pool                        |
 | `DEFAULT_POOL_CONFIG` | Default: 100 connections/host, 60s idle, 300s lifetime |
 
 ### Types
 
-| Type | Description |
-|------|-------------|
-| `UpstreamTarget` | `{ name, url, weight?, timeoutMs?, healthy? }` |
-| `UpstreamResponse` | `{ upstream, success, response?, error?, latencyMs }` |
-| `FanOutResult` | `{ strategy, upstreamsContacted, successful, failed, responses, finalResponse? }` |
-| `AggregationStrategy` | `'first-success' \| 'all-wait' \| 'majority-vote'` |
-| `UpstreamConfig` | `{ name, url, weight?, timeoutMs?, maxRetries? }` |
-| `JsonRpcRequest` | `{ jsonrpc: '2.0', id, method, params? }` |
-| `JsonRpcResponse` | `{ jsonrpc: '2.0', id, result?, error? }` |
-| `RetryConfig` | `{ maxRetries, baseDelayMs, maxDelayMs, jitter }` |
+| Type                  | Description                                                                       |
+| --------------------- | --------------------------------------------------------------------------------- |
+| `UpstreamTarget`      | `{ name, url, weight?, timeoutMs?, healthy? }`                                    |
+| `UpstreamResponse`    | `{ upstream, success, response?, error?, latencyMs }`                             |
+| `FanOutResult`        | `{ strategy, upstreamsContacted, successful, failed, responses, finalResponse? }` |
+| `AggregationStrategy` | `'first-success' \| 'all-wait' \| 'majority-vote'`                                |
+| `UpstreamConfig`      | `{ name, url, weight?, timeoutMs?, maxRetries? }`                                 |
+| `JsonRpcRequest`      | `{ jsonrpc: '2.0', id, method, params? }`                                         |
+| `JsonRpcResponse`     | `{ jsonrpc: '2.0', id, result?, error? }`                                         |
+| `RetryConfig`         | `{ maxRetries, baseDelayMs, maxDelayMs, jitter }`                                 |
 
 ### Fan-out Response Format
 
@@ -180,13 +177,13 @@ throw new Error("All upstreams failed");
 ### All-wait aggregation
 
 ```typescript
-import { executeFanout } from "@reaatech/mcp-gateway-fanout";
+import { executeFanout } from '@reaatech/mcp-gateway-fanout';
 
-const result = await executeFanout(upstreams, request, "all-wait");
+const result = await executeFanout(upstreams, request, 'all-wait');
 
 for (const response of result.responses) {
   console.log(
-    `${response.upstream}: ${response.success ? "OK" : response.error} (${response.latencyMs}ms)`,
+    `${response.upstream}: ${response.success ? 'OK' : response.error} (${response.latencyMs}ms)`,
   );
 }
 ```
