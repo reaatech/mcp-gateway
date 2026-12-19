@@ -1,6 +1,6 @@
 {
   "name": "@reaatech/mcp-gateway-allowlist",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Per-tenant tool access control with wildcard pattern matching",
   "license": "MIT",
   "author": "Rick Somers <rick@reaatech.com> (https://reaatech.com)",

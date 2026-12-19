@@ -1,6 +1,6 @@
 {
   "name": "@reaatech/mcp-gateway-rate-limit",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Per-tenant rate limiting with token bucket algorithm",
   "license": "MIT",
   "author": "Rick Somers <rick@reaatech.com> (https://reaatech.com)",

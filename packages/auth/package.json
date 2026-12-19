@@ -1,6 +1,6 @@
 {
   "name": "@reaatech/mcp-gateway-auth",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Pluggable authentication for mcp-gateway (API key, JWT, OAuth, OIDC)",
   "license": "MIT",
   "author": "Rick Somers <rick@reaatech.com> (https://reaatech.com)",
