@@ -1,5 +1,11 @@
 # @reaatech/mcp-gateway-core
 
+## 2.0.1
+
+### Patch Changes
+
+- [#115](https://github.com/reaatech/mcp-gateway/pull/115) [`9d06b8b`](https://github.com/reaatech/mcp-gateway/commit/9d06b8bf7565bd887f2c43ad26dfaedb2f7bd487) Thanks [@reaatech](https://github.com/reaatech)! - Harden pre-authentication rate limiting, configuration logging, schema validation, and upstream URL normalization.
+
 ## 2.0.0
 
 ### Major Changes
