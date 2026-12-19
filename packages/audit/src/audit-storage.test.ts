@@ -89,7 +89,7 @@ describe('MemoryAuditStorage', () => {
       expect(results.length).toBeGreaterThanOrEqual(0);
     });
 
-    it('filters by startTime', () => {
+    it('filters by startTime after storing an event', () => {
       const now = new Date();
       storage.store(createAuditEvent('auth.success', 'req-time'));
       const results = storage.query({ startTime: now.toISOString() });

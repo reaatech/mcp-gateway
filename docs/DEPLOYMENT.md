@@ -27,6 +27,7 @@ docker compose up -d
 ```
 
 This starts:
+
 - mcp-gateway on port 8080
 - Redis on port 6379
 - Jaeger for tracing on port 16686
@@ -78,37 +79,37 @@ spec:
         app: mcp-gateway
     spec:
       containers:
-      - name: gateway
-        image: mcp-gateway:latest
-        ports:
-        - containerPort: 8080
-        env:
-        - name: REDIS_HOST
-          value: "redis-service"
-        - name: REDIS_PASSWORD
-          valueFrom:
-            secretKeyRef:
-              name: redis-secret
-              key: password
-        resources:
-          requests:
-            memory: "512Mi"
-            cpu: "250m"
-          limits:
-            memory: "1Gi"
-            cpu: "500m"
-        livenessProbe:
-          httpGet:
-            path: /health
-            port: 8080
-          initialDelaySeconds: 10
-          periodSeconds: 5
-        readinessProbe:
-          httpGet:
-            path: /health
-            port: 8080
-          initialDelaySeconds: 5
-          periodSeconds: 3
+        - name: gateway
+          image: mcp-gateway:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: REDIS_HOST
+              value: "redis-service"
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: redis-secret
+                  key: password
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "250m"
+            limits:
+              memory: "1Gi"
+              cpu: "500m"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 3
 ```
 
 ### Apply
@@ -120,23 +121,23 @@ kubectl apply -f k8s/service.yaml
 
 ## Environment Variables
 
-| Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `PORT` | no | `8080` | HTTP listen port |
-| `NODE_ENV` | no | `production` | Environment |
-| `REDIS_HOST` | yes | — | Redis host |
-| `REDIS_PORT` | no | `6379` | Redis port |
-| `REDIS_PASSWORD` | no | — | Redis password |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | no | — | OTel endpoint |
-| `LOG_LEVEL` | no | `info` | Log level |
-| `TENANT_CONFIG_DIR` | no | `./tenants` | Tenant config dir |
-| `GATEWAY_CONFIG_PATH` | no | `./gateway.yaml` | Gateway config |
+| Variable                      | Required | Default          | Description       |
+| ----------------------------- | -------- | ---------------- | ----------------- |
+| `PORT`                        | no       | `8080`           | HTTP listen port  |
+| `NODE_ENV`                    | no       | `production`     | Environment       |
+| `REDIS_HOST`                  | yes      | —                | Redis host        |
+| `REDIS_PORT`                  | no       | `6379`           | Redis port        |
+| `REDIS_PASSWORD`              | no       | —                | Redis password    |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | no       | —                | OTel endpoint     |
+| `LOG_LEVEL`                   | no       | `info`           | Log level         |
+| `TENANT_CONFIG_DIR`           | no       | `./tenants`      | Tenant config dir |
+| `GATEWAY_CONFIG_PATH`         | no       | `./gateway.yaml` | Gateway config    |
 
 ## Health Checks
 
-| Endpoint | Purpose |
-|----------|---------|
-| `/health` | Liveness probe |
+| Endpoint       | Purpose                              |
+| -------------- | ------------------------------------ |
+| `/health`      | Liveness probe                       |
 | `/health/deep` | Readiness probe with upstream health |
 
 ## TLS Configuration

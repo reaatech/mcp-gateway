@@ -30,13 +30,13 @@ pnpm add @reaatech/mcp-gateway-auth
 ## Quick Start
 
 ```typescript
-import express from "express";
-import { authMiddleware } from "@reaatech/mcp-gateway-auth";
+import express from 'express';
+import { authMiddleware } from '@reaatech/mcp-gateway-auth';
 
 const app = express();
 app.use(authMiddleware());
 
-app.get("/protected", (req, res) => {
+app.get('/protected', (req, res) => {
   // req.authContext is typed — tenantId, userId, scopes, authMethod
   res.json({ tenant: req.authContext?.tenantId });
 });
@@ -46,71 +46,71 @@ app.get("/protected", (req, res) => {
 
 ### Auth Middleware
 
-| Export | Description |
-|--------|-------------|
+| Export                     | Description                                                                                                    |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `authMiddleware(options?)` | Express middleware — extracts credentials, validates, attaches `authContext` to `req`. Returns 401 on failure. |
-| `optionalAuthMiddleware()` | Like `authMiddleware` but never rejects — attaches context if valid, passes through if not |
-| `requireAuth(req)` | Get auth context from request; throws `AuthenticationError` if missing |
-| `getAuth(req)` | Get auth context from request; returns `undefined` if missing |
-| `AuthenticationError` | Error class with `code` (e.g. `'AUTH_REQUIRED'`, `'AUTH_FAILED'`) and `statusCode` |
+| `optionalAuthMiddleware()` | Like `authMiddleware` but never rejects — attaches context if valid, passes through if not                     |
+| `requireAuth(req)`         | Get auth context from request; throws `AuthenticationError` if missing                                         |
+| `getAuth(req)`             | Get auth context from request; returns `undefined` if missing                                                  |
+| `AuthenticationError`      | Error class with `code` (e.g. `'AUTH_REQUIRED'`, `'AUTH_FAILED'`) and `statusCode`                             |
 
 ### Auth Context
 
-| Export | Description |
-|--------|-------------|
-| `AuthContext` | Interface: `tenantId`, `userId`, `scopes`, `authMethod`, `keyName`, `subject`, `issuer`, `expiresAt`, `tokenFingerprint` |
-| `AuthMethod` | String union: `'api-key' \| 'jwt' \| 'oauth' \| 'oidc'` |
-| `createAuthContext(opts)` | Create a minimal auth context |
-| `hasScope(context, scope)` | Check if context has a specific scope (supports wildcard `tools:*`) |
-| `hasAnyScope(context, scopes)` | Check if context has any of the given scopes |
-| `hasAllScopes(context, scopes)` | Check if context has all given scopes |
-| `getRedactedAuthContext(ctx)` | Return a copy safe for logging (token redacted) |
-| `generateTokenFingerprint(token)` | SHA-256 fingerprint for audit trail |
+| Export                            | Description                                                                                                              |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `AuthContext`                     | Interface: `tenantId`, `userId`, `scopes`, `authMethod`, `keyName`, `subject`, `issuer`, `expiresAt`, `tokenFingerprint` |
+| `AuthMethod`                      | String union: `'api-key' \| 'jwt' \| 'oauth' \| 'oidc'`                                                                  |
+| `createAuthContext(opts)`         | Create a minimal auth context                                                                                            |
+| `hasScope(context, scope)`        | Check if context has a specific scope (supports wildcard `tools:*`)                                                      |
+| `hasAnyScope(context, scopes)`    | Check if context has any of the given scopes                                                                             |
+| `hasAllScopes(context, scopes)`   | Check if context has all given scopes                                                                                    |
+| `getRedactedAuthContext(ctx)`     | Return a copy safe for logging (token redacted)                                                                          |
+| `generateTokenFingerprint(token)` | SHA-256 fingerprint for audit trail                                                                                      |
 
 ### API Key
 
-| Export | Description |
-|--------|-------------|
-| `hashApiKey(key)` | SHA-256 hash for storage |
-| `validateApiKey(key, config)` | Validate key against tenant config |
-| `findTenantForApiKey(key, tenants)` | Find which tenant owns this key |
-| `ApiKeyValidationResult` | `{ valid, context?, error? }` |
+| Export                              | Description                        |
+| ----------------------------------- | ---------------------------------- |
+| `hashApiKey(key)`                   | SHA-256 hash for storage           |
+| `validateApiKey(key, config)`       | Validate key against tenant config |
+| `findTenantForApiKey(key, tenants)` | Find which tenant owns this key    |
+| `ApiKeyValidationResult`            | `{ valid, context?, error? }`      |
 
 ### JWT
 
-| Export | Description |
-|--------|-------------|
+| Export                       | Description                               |
+| ---------------------------- | ----------------------------------------- |
 | `validateJwt(token, config)` | Validate JWT against issuer/audience/JWKS |
-| `decodeJwtUnsafe(token)` | Decode without verification (debug only) |
-| `isJwtExpired(token)` | Check token expiration |
-| `JwtValidationResult` | `{ valid, context?, error? }` |
+| `decodeJwtUnsafe(token)`     | Decode without verification (debug only)  |
+| `isJwtExpired(token)`        | Check token expiration                    |
+| `JwtValidationResult`        | `{ valid, context?, error? }`             |
 
 ### OAuth2
 
-| Export | Description |
-|--------|-------------|
-| `introspectToken(token, config)` | RFC 7662 introspection |
-| `clearIntrospectionCache()` | Clear cached introspection results |
-| `getIntrospectionCacheStats()` | Get cache size |
-| `shutdownOAuthIntrospection()` | Stop background cache cleanup |
-| `IntrospectionResult` | `{ valid, context?, error? }` |
+| Export                           | Description                        |
+| -------------------------------- | ---------------------------------- |
+| `introspectToken(token, config)` | RFC 7662 introspection             |
+| `clearIntrospectionCache()`      | Clear cached introspection results |
+| `getIntrospectionCacheStats()`   | Get cache size                     |
+| `shutdownOAuthIntrospection()`   | Stop background cache cleanup      |
+| `IntrospectionResult`            | `{ valid, context?, error? }`      |
 
 ### OIDC
 
-| Export | Description |
-|--------|-------------|
-| `validateOidcIdToken(token, config)` | Validate OIDC ID token |
-| `validateNonce(payload, nonce)` | Replay protection check |
-| `extractUserInfoFromIdToken(token)` | Extract standard OIDC claims |
-| `OidcValidationResult` | `{ valid, context?, error? }` |
+| Export                               | Description                   |
+| ------------------------------------ | ----------------------------- |
+| `validateOidcIdToken(token, config)` | Validate OIDC ID token        |
+| `validateNonce(payload, nonce)`      | Replay protection check       |
+| `extractUserInfoFromIdToken(token)`  | Extract standard OIDC claims  |
+| `OidcValidationResult`               | `{ valid, context?, error? }` |
 
 ## Usage Patterns
 
 ### Tenant-aware auth with YAML config
 
 ```typescript
-import { authMiddleware, AuthenticationError } from "@reaatech/mcp-gateway-auth";
-import type { Request, Response, NextFunction } from "express";
+import { authMiddleware, AuthenticationError } from '@reaatech/mcp-gateway-auth';
+import type { Request, Response, NextFunction } from 'express';
 
 const auth = authMiddleware({
   onFailure: (error: AuthenticationError, req: Request) => {
@@ -118,7 +118,7 @@ const auth = authMiddleware({
   },
 });
 
-app.post("/mcp", auth, (req, res) => {
+app.post('/mcp', auth, (req, res) => {
   // req.authContext is guaranteed non-null here
   const { tenantId, userId, scopes } = req.authContext!;
   console.log(`Tenant ${tenantId} using ${req.authContext!.authMethod}`);
@@ -128,12 +128,12 @@ app.post("/mcp", auth, (req, res) => {
 ### Scope-based access control
 
 ```typescript
-import { getAuth, hasScope } from "@reaatech/mcp-gateway-auth";
+import { getAuth, hasScope } from '@reaatech/mcp-gateway-auth';
 
-app.delete("/admin/:id", (req, res, next) => {
+app.delete('/admin/:id', (req, res, next) => {
   const ctx = getAuth(req);
-  if (!ctx || !hasScope(ctx, "admin:*")) {
-    return res.status(403).json({ error: "Forbidden" });
+  if (!ctx || !hasScope(ctx, 'admin:*')) {
+    return res.status(403).json({ error: 'Forbidden' });
   }
   next();
 });
@@ -142,11 +142,11 @@ app.delete("/admin/:id", (req, res, next) => {
 ### Custom auth flow with optional middleware
 
 ```typescript
-import { optionalAuthMiddleware, getAuth } from "@reaatech/mcp-gateway-auth";
+import { optionalAuthMiddleware, getAuth } from '@reaatech/mcp-gateway-auth';
 
 app.use(optionalAuthMiddleware());
 
-app.get("/public", (req, res) => {
+app.get('/public', (req, res) => {
   const ctx = getAuth(req);
   res.json({ authenticated: !!ctx, tenant: ctx?.tenantId });
 });
@@ -159,8 +159,8 @@ the Fastify plugin below are thin adapters over the same core (`evaluateAuth`),
 so the resolved tenant flows identically through either stack.
 
 ```typescript
-import Fastify from "fastify";
-import { fastifyAuth } from "@reaatech/mcp-gateway-auth/fastify";
+import Fastify from 'fastify';
+import { fastifyAuth } from '@reaatech/mcp-gateway-auth/fastify';
 
 const app = Fastify();
 
@@ -171,7 +171,7 @@ await app.register(fastifyAuth, {
   },
 });
 
-app.post("/mcp", async (request) => {
+app.post('/mcp', async (request) => {
   // request.authContext is typed via module augmentation
   return { tenant: request.tenantId };
 });

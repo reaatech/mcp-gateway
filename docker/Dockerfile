@@ -1,5 +1,6 @@
-FROM node:22-alpine AS base
-RUN npm install -g pnpm@10
+FROM node:22-bookworm-slim AS base
+RUN apt-get update && apt-get upgrade -y && rm -rf /var/lib/apt/lists/* \
+    && npm install -g pnpm@12.30.1
 
 FROM base AS deps
 WORKDIR /app
@@ -24,14 +25,17 @@ COPY --from=builder /app/turbo.json ./turbo.json
 COPY --from=builder /app/tsconfig.json ./tsconfig.json
 COPY --from=builder /app/biome.json ./biome.json
 COPY --from=builder /app/packages ./packages
-RUN pnpm install --prod --frozen-lockfile
+RUN pnpm install --prod --frozen-lockfile \
+    && npm uninstall -g pnpm \
+    && rm -rf /root/.local/share/pnpm /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+    && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 
-RUN addgroup -g 1001 -S nodejs && \
-    adduser -S nodejs -u 1001
+RUN addgroup --gid 1001 nodejs && \
+    adduser --uid 1001 --gid 1001 --disabled-password --gecos "" nodejs
 USER nodejs
 
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:8080/health || exit 1
+  CMD node -e "fetch('http://127.0.0.1:8080/health').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"
 
 CMD ["node", "packages/gateway/dist/index.js"]

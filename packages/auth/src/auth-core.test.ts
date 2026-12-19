@@ -321,6 +321,24 @@ describe('evaluateAuth', () => {
     expect(result.authContext?.tenantId).toBe('tenant-1');
   });
 
+  it('rejects credentials authenticated for a different tenant than the header', async () => {
+    const { evaluateAuth } = await import('./auth-core.js');
+    const ctx = makeCtx({ 'x-api-key': 'tenant-a-key', 'x-tenant-id': 'tenant-b' });
+    mockGetTenant.mockReturnValue({
+      tenantId: 'tenant-b',
+      auth: { apiKeys: [{ keyHash: 'hash' }] },
+    });
+    mockValidateApiKey.mockReturnValue({
+      valid: true,
+      context: { tenantId: 'tenant-a', scopes: ['tools:*'], authMethod: 'api-key' },
+    });
+
+    const result = await evaluateAuth(ctx);
+    expect(result.action).toBe('deny');
+    expect(result.status).toBe(401);
+    expect(result.error?.code).toBe('TENANT_MISMATCH');
+  });
+
   it('returns allow with tenant from auth context when no x-tenant-id', async () => {
     const { evaluateAuth } = await import('./auth-core.js');
     const ctx = makeCtx({ 'x-api-key': 'valid-key' });

@@ -57,19 +57,20 @@ function extractBearerToken(ctx: GatewayRequestContext): string | undefined {
 
 /**
  * Determine tenant from the request context.
- * Priority: x-tenant-id header > tenant extracted from auth context.
+ * The authenticated tenant is authoritative. A tenant header must match it.
  */
 function determineTenant(
   ctx: GatewayRequestContext,
   authContext?: AuthContext,
 ): TenantConfig | undefined {
   const tenantHeader = ctx.getHeader('x-tenant-id');
-  if (tenantHeader) {
-    return getTenant(tenantHeader);
-  }
   if (authContext?.tenantId) {
+    if (tenantHeader && tenantHeader !== authContext.tenantId) {
+      throw new AuthenticationError('Tenant does not match credentials', 'TENANT_MISMATCH');
+    }
     return getTenant(authContext.tenantId);
   }
+  if (tenantHeader) return getTenant(tenantHeader);
   return undefined;
 }
 
@@ -82,22 +83,18 @@ export async function authenticateRequest(ctx: GatewayRequestContext): Promise<A
   // 1. Try API key authentication
   const apiKey = extractApiKey(ctx);
   if (apiKey) {
-    const tenants = listTenants();
-    const result = findTenantForApiKey(apiKey, tenants);
-    if (result) {
-      return result.context;
-    }
-
     const tenantHeader = ctx.getHeader('x-tenant-id');
     if (tenantHeader) {
       const tenant = getTenant(tenantHeader);
       if (tenant) {
         const validation = validateApiKey(apiKey, tenant);
-        if (validation.valid && validation.context) {
-          return validation.context;
-        }
+        if (validation.valid && validation.context) return validation.context;
       }
+      throw new AuthenticationError('Authentication failed', 'AUTH_FAILED');
     }
+
+    const result = findTenantForApiKey(apiKey, listTenants());
+    if (result) return result.context;
 
     throw new AuthenticationError('Authentication failed', 'AUTH_FAILED');
   }

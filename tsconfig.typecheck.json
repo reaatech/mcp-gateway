@@ -1,7 +1,6 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@reaatech/mcp-gateway-core": ["./packages/core/src/index.ts"],
       "@reaatech/mcp-gateway-auth": ["./packages/auth/src/index.ts"],

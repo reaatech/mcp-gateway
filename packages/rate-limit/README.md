@@ -35,14 +35,11 @@ npm install redis
 ## Quick Start
 
 ```typescript
-import {
-  createRateLimiter,
-  createRateLimitMiddleware,
-} from "@reaatech/mcp-gateway-rate-limit";
-import express from "express";
+import { createRateLimiter, createRateLimitMiddleware } from '@reaatech/mcp-gateway-rate-limit';
+import express from 'express';
 
 // In-memory rate limiter (development / single-process)
-const limiter = createRateLimiter("memory", {
+const limiter = createRateLimiter('memory', {
   requestsPerMinute: 100,
   requestsPerDay: 10000,
   burstSize: 50,
@@ -54,29 +51,33 @@ app.use(createRateLimitMiddleware(limiter));
 
 ```typescript
 // Redis-backed rate limiter (production / multi-process)
-import { createClient } from "redis";
-import { createRateLimiter } from "@reaatech/mcp-gateway-rate-limit";
+import { createClient } from 'redis';
+import { createRateLimiter } from '@reaatech/mcp-gateway-rate-limit';
 
-const redis = createClient({ url: "redis://localhost:6379" });
+const redis = createClient({ url: 'redis://localhost:6379' });
 await redis.connect();
 
-const limiter = createRateLimiter("redis", {
-  requestsPerMinute: 1000,
-  requestsPerDay: 100000,
-  burstSize: 50,
-}, redis);
+const limiter = createRateLimiter(
+  'redis',
+  {
+    requestsPerMinute: 1000,
+    requestsPerDay: 100000,
+    burstSize: 50,
+  },
+  redis,
+);
 ```
 
 ## API Reference
 
 ### `RateLimiter` (class)
 
-| Method | Description |
-|--------|-------------|
+| Method                     | Description                                                       |
+| -------------------------- | ----------------------------------------------------------------- |
 | `checkLimit(key, config?)` | Check if request is allowed for a key. Returns `RateLimitResult`. |
-| `getRemaining(key)` | Get remaining tokens for a key |
-| `reset(key)` | Reset limit state for a key |
-| `close()` | Clean up backend connection |
+| `getRemaining(key)`        | Get remaining tokens for a key                                    |
+| `reset(key)`               | Reset limit state for a key                                       |
+| `close()`                  | Clean up backend connection                                       |
 
 ### `createRateLimiter(storeType, defaultConfig?, redisClient?)`
 
@@ -84,37 +85,37 @@ Factory function. `storeType` is `'redis'` or `'memory'`.
 
 ### Token Bucket
 
-| Export | Description |
-|--------|-------------|
-| `createTokenBucketConfig(rpm, burstSize?)` | Create bucket config from requests-per-minute |
-| `consumeTokens(state, config, tokens?)` | Try to consume tokens, returns `{ allowed, newState }` |
-| `timeUntilAvailable(state, config, tokens?)` | Calculate milliseconds until tokens available |
-| `createBucketState()` | Create initial bucket state |
-| `TokenBucketState` | `{ tokens: number, lastRefill: number }` |
-| `TokenBucketConfig` | `{ capacity: number, refillRate: number }` |
+| Export                                       | Description                                            |
+| -------------------------------------------- | ------------------------------------------------------ |
+| `createTokenBucketConfig(rpm, burstSize?)`   | Create bucket config from requests-per-minute          |
+| `consumeTokens(state, config, tokens?)`      | Try to consume tokens, returns `{ allowed, newState }` |
+| `timeUntilAvailable(state, config, tokens?)` | Calculate milliseconds until tokens available          |
+| `createBucketState()`                        | Create initial bucket state                            |
+| `TokenBucketState`                           | `{ tokens: number, lastRefill: number }`               |
+| `TokenBucketConfig`                          | `{ capacity: number, refillRate: number }`             |
 
 ### Quota Manager
 
-| Export | Description |
-|--------|-------------|
+| Export         | Description                                                                                |
+| -------------- | ------------------------------------------------------------------------------------------ |
 | `QuotaManager` | Daily quota tracker: `checkQuota`, `getRemaining`, `reset`, `getUsage`, `cleanup`, `clear` |
 
 ### Middleware
 
-| Export | Description |
-|--------|-------------|
-| `createRateLimitMiddleware(limiter)` | Express middleware — checks limit, sets headers, returns 429 on exceeded |
-| `rateLimitErrorResponse(res, result)` | Send 429 JSON-RPC error response |
-| `addRateLimitHeaders(res, result)` | Add `X-RateLimit-*` headers to any response |
+| Export                                | Description                                                              |
+| ------------------------------------- | ------------------------------------------------------------------------ |
+| `createRateLimitMiddleware(limiter)`  | Express middleware — checks limit, sets headers, returns 429 on exceeded |
+| `rateLimitErrorResponse(res, result)` | Send 429 JSON-RPC error response                                         |
+| `addRateLimitHeaders(res, result)`    | Add `X-RateLimit-*` headers to any response                              |
 
 ### Types
 
-| Type | Description |
-|------|-------------|
-| `RateLimitResult` | `{ allowed, remaining, limit, reset, retryAfter }` |
-| `RateLimitConfig` | `{ requestsPerMinute, requestsPerDay, burstSize }` |
-| `RateLimitStore` | Interface: `checkLimit`, `getRemaining`, `reset`, `close` |
-| `QuotaResult` | `{ allowed, remaining, limit, reset }` |
+| Type              | Description                                               |
+| ----------------- | --------------------------------------------------------- |
+| `RateLimitResult` | `{ allowed, remaining, limit, reset, retryAfter }`        |
+| `RateLimitConfig` | `{ requestsPerMinute, requestsPerDay, burstSize }`        |
+| `RateLimitStore`  | Interface: `checkLimit`, `getRemaining`, `reset`, `close` |
+| `QuotaResult`     | `{ allowed, remaining, limit, reset }`                    |
 
 ### Rate Limit Response
 
@@ -142,18 +143,15 @@ When rate limited, the middleware returns:
 ### Per-tenant rate limiting
 
 ```typescript
-import { createRateLimiter } from "@reaatech/mcp-gateway-rate-limit";
+import { createRateLimiter } from '@reaatech/mcp-gateway-rate-limit';
 
-const limiter = createRateLimiter("redis", defaultConfig, redis);
+const limiter = createRateLimiter('redis', defaultConfig, redis);
 
 async function handleRequest(req: Request) {
-  const tenantId = req.authContext?.tenantId ?? "unknown";
+  const tenantId = req.authContext?.tenantId ?? 'unknown';
   const tenantConfig = getTenant(tenantId);
 
-  const result = await limiter.checkLimit(
-    `tenant:${tenantId}:rpm`,
-    tenantConfig?.rateLimits,
-  );
+  const result = await limiter.checkLimit(`tenant:${tenantId}:rpm`, tenantConfig?.rateLimits);
 
   if (!result.allowed) {
     throw new Error(`Rate limited — retry after ${result.retryAfter}s`);
@@ -167,19 +165,19 @@ The rate-limit check is framework-agnostic (`checkRateLimit(ctx, limiter)`); the
 Express middleware and the Fastify plugin are thin adapters over it.
 
 ```typescript
-import Fastify from "fastify";
-import { fastifyAuth } from "@reaatech/mcp-gateway-auth/fastify";
-import { createRateLimiter } from "@reaatech/mcp-gateway-rate-limit";
-import { fastifyRateLimit } from "@reaatech/mcp-gateway-rate-limit/fastify";
+import Fastify from 'fastify';
+import { fastifyAuth } from '@reaatech/mcp-gateway-auth/fastify';
+import { createRateLimiter } from '@reaatech/mcp-gateway-rate-limit';
+import { fastifyRateLimit } from '@reaatech/mcp-gateway-rate-limit/fastify';
 
 const app = Fastify();
 const limiter = createRateLimiter({
-  storeType: "redis",
+  storeType: 'redis',
   redisClient,
   defaultConfig: { requestsPerMinute: 100, requestsPerDay: 50_000 },
 });
 
-await app.register(fastifyAuth);                 // resolves request.tenantId
+await app.register(fastifyAuth); // resolves request.tenantId
 await app.register(fastifyRateLimit, { limiter }); // keys the bucket on it
 ```
 

@@ -10,7 +10,6 @@
   normalized `GatewayRequestContext` and returns a `GatewayDecision`) plus thin
   Express and Fastify adapters. The existing Express middleware exports keep their
   exact signatures and behavior — this is an additive change.
-
   - **core**: adds the shared `GatewayRequestContext` / `GatewayDecision` types and
     helpers (`buildRequestContext`, `buildHeaderAccessor`, `extractToolName`,
     `getTenantIdFromContext`) so every package keys on the same tenant. `zod` is

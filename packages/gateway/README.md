@@ -37,16 +37,16 @@ mcp-gateway cache-stats --url http://localhost:8080
 ### Programmatic
 
 ```typescript
-import { createApp } from "@reaatech/mcp-gateway-gateway";
+import { createApp } from '@reaatech/mcp-gateway-gateway';
 
 const gateway = createApp();
 
 gateway.app.listen(8080, () => {
-  console.log("MCP Gateway listening on :8080");
+  console.log('MCP Gateway listening on :8080');
 });
 
 // Graceful shutdown
-process.on("SIGTERM", async () => {
+process.on('SIGTERM', async () => {
   await gateway.close();
   process.exit(0);
 });
@@ -71,32 +71,32 @@ Factory function that builds the Express application with the full middleware pi
 
 ```typescript
 const gateway = createApp({
-  rateLimiter: myCustomLimiter,      // Pre-configured rate limiter (optional)
-  cacheManager: myCustomCache,        // Pre-configured cache manager (optional)
-  auditStorage: myStorage,            // Pre-configured audit storage (optional)
-  upstreamCaller: myCaller,           // Custom upstream caller (optional, for tests)
+  rateLimiter: myCustomLimiter, // Pre-configured rate limiter (optional)
+  cacheManager: myCustomCache, // Pre-configured cache manager (optional)
+  auditStorage: myStorage, // Pre-configured audit storage (optional)
+  upstreamCaller: myCaller, // Custom upstream caller (optional, for tests)
 });
 ```
 
 ### `CreateAppOptions`
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `rateLimiter` | `RateLimiter` | Pre-configured rate limiter. If omitted, created from env config. |
-| `cacheManager` | `CacheManager` | Pre-configured cache manager. Created from config if omitted. |
-| `auditStorage` | `MemoryAuditStorage` | Pre-configured audit storage. File-backed from config if omitted. |
-| `upstreamCaller` | `UpstreamCaller` | Custom upstream caller for fan-out (injects test doubles). |
+| Property         | Type                 | Description                                                       |
+| ---------------- | -------------------- | ----------------------------------------------------------------- |
+| `rateLimiter`    | `RateLimiter`        | Pre-configured rate limiter. If omitted, created from env config. |
+| `cacheManager`   | `CacheManager`       | Pre-configured cache manager. Created from config if omitted.     |
+| `auditStorage`   | `MemoryAuditStorage` | Pre-configured audit storage. File-backed from config if omitted. |
+| `upstreamCaller` | `UpstreamCaller`     | Custom upstream caller for fan-out (injects test doubles).        |
 
 ### `GatewayApp`
 
-| Property / Method | Description |
-|-------------------|-------------|
-| `app` | Express 5 application instance |
-| `rateLimiter` | Active rate limiter |
-| `cacheManager` | Active cache manager |
-| `auditStorage` | Active audit storage |
-| `emitAudit(type, data?)` | Emit an audit event programmatically |
-| `close()` | Graceful shutdown — closes rate limiter, cache, file watchers |
+| Property / Method        | Description                                                   |
+| ------------------------ | ------------------------------------------------------------- |
+| `app`                    | Express 5 application instance                                |
+| `rateLimiter`            | Active rate limiter                                           |
+| `cacheManager`           | Active cache manager                                          |
+| `auditStorage`           | Active audit storage                                          |
+| `emitAudit(type, data?)` | Emit an audit event programmatically                          |
+| `close()`                | Graceful shutdown — closes rate limiter, cache, file watchers |
 
 ## Middleware Pipeline
 
@@ -115,40 +115,40 @@ Requests to `POST /mcp` flow through this pipeline:
 
 ## Endpoints
 
-| Method | Path | Description |
-|--------|------|-------------|
-| `GET` | `/health` | Liveness check (always returns 200 while process is alive) |
-| `GET` | `/health/deep` | Deep health — runs all registered probes, returns per-component status |
-| `POST` | `/mcp` | Main MCP JSON-RPC endpoint (requires auth) |
-| `GET` | `/api/v1/tenants` | List all tenants (requires auth. Admin scope sees all, tenant scope sees self) |
-| `GET` | `/api/v1/tenants/:id` | Get a specific tenant |
-| `GET` | `/api/v1/upstreams?tenant_id=...` | List upstreams for a tenant |
-| `GET` | `/api/v1/cache/stats` | Cache statistics (hits, misses, size) |
-| `GET` | `/api/v1/rate-limits/status?tenant_id=...` | Rate limit status for a tenant |
-| `GET` | `/api/v1/audit?tenant_id=...&event_type=...&limit=...` | Query audit events |
+| Method | Path                                                   | Description                                                                    |
+| ------ | ------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| `GET`  | `/health`                                              | Liveness check (always returns 200 while process is alive)                     |
+| `GET`  | `/health/deep`                                         | Deep health — runs all registered probes, returns per-component status         |
+| `POST` | `/mcp`                                                 | Main MCP JSON-RPC endpoint (requires auth)                                     |
+| `GET`  | `/api/v1/tenants`                                      | List all tenants (requires auth. Admin scope sees all, tenant scope sees self) |
+| `GET`  | `/api/v1/tenants/:id`                                  | Get a specific tenant                                                          |
+| `GET`  | `/api/v1/upstreams?tenant_id=...`                      | List upstreams for a tenant                                                    |
+| `GET`  | `/api/v1/cache/stats`                                  | Cache statistics (hits, misses, size)                                          |
+| `GET`  | `/api/v1/rate-limits/status?tenant_id=...`             | Rate limit status for a tenant                                                 |
+| `GET`  | `/api/v1/audit?tenant_id=...&event_type=...&limit=...` | Query audit events                                                             |
 
 ## CLI Reference
 
-| Command | Description |
-|---------|-------------|
-| `start` | Start the gateway server (`--port`, `--config`) |
-| `validate-config` | Validate gateway and tenant YAML configs (`--config`, `--tenant-dir`) |
-| `health` | Check gateway health (`--url`, `--deep`, `--api-key`) |
-| `cache-stats` | Show cache statistics (`--url`, `--api-key`) |
-| `list-tenants` | List configured tenants |
-| `list-upstreams` | List upstream servers (`--tenant`) |
-| `rate-limit-status` | Show rate limit status (`--tenant`) |
+| Command             | Description                                                           |
+| ------------------- | --------------------------------------------------------------------- |
+| `start`             | Start the gateway server (`--port`, `--config`)                       |
+| `validate-config`   | Validate gateway and tenant YAML configs (`--config`, `--tenant-dir`) |
+| `health`            | Check gateway health (`--url`, `--deep`, `--api-key`)                 |
+| `cache-stats`       | Show cache statistics (`--url`, `--api-key`)                          |
+| `list-tenants`      | List configured tenants                                               |
+| `list-upstreams`    | List upstream servers (`--tenant`)                                    |
+| `rate-limit-status` | Show rate limit status (`--tenant`)                                   |
 
 ## Usage Patterns
 
 ### Custom upstream caller (test doubles)
 
 ```typescript
-import { createApp, type UpstreamCaller } from "@reaatech/mcp-gateway-gateway";
+import { createApp, type UpstreamCaller } from '@reaatech/mcp-gateway-gateway';
 
 const mockCaller: UpstreamCaller = async (upstream, request) => ({
   upstream: upstream.name,
-  response: { jsonrpc: "2.0", id: "1", result: { content: [] } },
+  response: { jsonrpc: '2.0', id: '1', result: { content: [] } },
   success: true,
   latencyMs: 5,
 });
@@ -160,18 +160,22 @@ const gateway = createApp({ upstreamCaller: mockCaller });
 ### Pre-configured rate limiter
 
 ```typescript
-import { createRateLimiter } from "@reaatech/mcp-gateway-rate-limit";
-import { createApp } from "@reaatech/mcp-gateway-gateway";
-import { createClient } from "redis";
+import { createRateLimiter } from '@reaatech/mcp-gateway-rate-limit';
+import { createApp } from '@reaatech/mcp-gateway-gateway';
+import { createClient } from 'redis';
 
-const redis = createClient({ url: "redis://localhost:6379" });
+const redis = createClient({ url: 'redis://localhost:6379' });
 await redis.connect();
 
-const limiter = createRateLimiter("redis", {
-  requestsPerMinute: 1000,
-  requestsPerDay: 100000,
-  burstSize: 50,
-}, redis);
+const limiter = createRateLimiter(
+  'redis',
+  {
+    requestsPerMinute: 1000,
+    requestsPerDay: 100000,
+    burstSize: 50,
+  },
+  redis,
+);
 
 const gateway = createApp({ rateLimiter: limiter });
 ```
@@ -179,7 +183,7 @@ const gateway = createApp({ rateLimiter: limiter });
 ### Graceful shutdown
 
 ```typescript
-import { createApp } from "@reaatech/mcp-gateway-gateway";
+import { createApp } from '@reaatech/mcp-gateway-gateway';
 
 const gateway = createApp();
 const server = gateway.app.listen(8080);
@@ -191,8 +195,8 @@ const shutdown = async (signal: string) => {
   process.exit(0);
 };
 
-process.on("SIGTERM", () => shutdown("SIGTERM"));
-process.on("SIGINT", () => shutdown("SIGINT"));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));
 ```
 
 ## Related Packages

@@ -125,6 +125,13 @@ describe('Security: SSRF Protection', () => {
     expect(validateUpstreamUrl('file:///etc/passwd').valid).toBe(false);
   });
 
+  it('rejects IPv4-mapped, multicast, reserved, and credentialed URLs', () => {
+    expect(validateUpstreamUrl('http://[::ffff:127.0.0.1]').valid).toBe(false);
+    expect(validateUpstreamUrl('http://224.0.0.1').valid).toBe(false);
+    expect(validateUpstreamUrl('http://198.51.100.1').valid).toBe(false);
+    expect(validateUpstreamUrl('https://user:pass@example.com').valid).toBe(false);
+  });
+
   it('accepts valid public HTTPS URLs', () => {
     expect(validateUpstreamUrl('https://mcp-server.example.com').valid).toBe(true);
   });

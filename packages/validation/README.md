@@ -29,37 +29,34 @@ pnpm add @reaatech/mcp-gateway-validation
 ## Quick Start
 
 ```typescript
-import {
-  createValidationMiddleware,
-  getSchemaValidator,
-} from "@reaatech/mcp-gateway-validation";
-import express from "express";
+import { createValidationMiddleware, getSchemaValidator } from '@reaatech/mcp-gateway-validation';
+import express from 'express';
 
 const app = express();
 app.use(express.json());
 app.use(createValidationMiddleware());
 
-app.post("/mcp", (req, res) => {
+app.post('/mcp', (req, res) => {
   // req.rpcBody is typed — request already validated
-  console.log("Method:", req.rpcBody?.method);
+  console.log('Method:', req.rpcBody?.method);
 });
 ```
 
 ```typescript
 // Register custom tool schemas
-import { getCustomSchemaManager } from "@reaatech/mcp-gateway-validation";
+import { getCustomSchemaManager } from '@reaatech/mcp-gateway-validation';
 
 const manager = getCustomSchemaManager();
-manager.registerSchema("my_tool", {
-  type: "object",
+manager.registerSchema('my_tool', {
+  type: 'object',
   properties: {
-    query: { type: "string" },
-    limit: { type: "number", minimum: 1, maximum: 100 },
+    query: { type: 'string' },
+    limit: { type: 'number', minimum: 1, maximum: 100 },
   },
-  required: ["query"],
+  required: ['query'],
 });
 
-const result = manager.validateArguments("my_tool", { query: "hello" });
+const result = manager.validateArguments('my_tool', { query: 'hello' });
 // → { valid: true }
 ```
 
@@ -69,14 +66,14 @@ const result = manager.validateArguments("my_tool", { query: "hello" });
 
 Core AJV-based validator.
 
-| Method | Description |
-|--------|-------------|
-| `validateJsonRpcRequest(body)` | Validate JSON-RPC 2.0 request structure |
-| `validateMcpRequest(method, params)` | Validate MCP method params against built-in schemas |
-| `validateToolArguments(toolName, args)` | Validate tool arguments against registered schema |
-| `cacheToolSchema(toolName, schema)` | Compile and cache a custom tool schema |
-| `getToolSchema(toolName)` | Get cached tool schema |
-| `clearCache()` | Clear all cached validators |
+| Method                                  | Description                                         |
+| --------------------------------------- | --------------------------------------------------- |
+| `validateJsonRpcRequest(body)`          | Validate JSON-RPC 2.0 request structure             |
+| `validateMcpRequest(method, params)`    | Validate MCP method params against built-in schemas |
+| `validateToolArguments(toolName, args)` | Validate tool arguments against registered schema   |
+| `cacheToolSchema(toolName, schema)`     | Compile and cache a custom tool schema              |
+| `getToolSchema(toolName)`               | Get cached tool schema                              |
+| `clearCache()`                          | Clear all cached validators                         |
 
 ### `getSchemaValidator()`
 
@@ -90,81 +87,78 @@ Reset the singleton (for testing).
 
 Per-tool custom schema lifecycle.
 
-| Method | Description |
-|--------|-------------|
-| `registerSchema(toolName, schema)` | Register a new schema (auto-versions) |
-| `getSchema(toolName)` | Get current schema for a tool |
+| Method                              | Description                                  |
+| ----------------------------------- | -------------------------------------------- |
+| `registerSchema(toolName, schema)`  | Register a new schema (auto-versions)        |
+| `getSchema(toolName)`               | Get current schema for a tool                |
 | `validateArguments(toolName, args)` | Validate arguments against registered schema |
-| `validateOutput(toolName, output)` | Validate output against registered schema |
-| `hasSchema(toolName)` | Check if tool has a registered schema |
-| `getToolNames()` | List all tools with registered schemas |
-| `getVersionHistory(toolName)` | Get version history for a tool |
-| `rollback(toolName)` | Rollback to previous schema version |
-| `removeSchema(toolName)` | Remove schema for a tool |
-| `clear()` | Remove all schemas |
+| `validateOutput(toolName, output)`  | Validate output against registered schema    |
+| `hasSchema(toolName)`               | Check if tool has a registered schema        |
+| `getToolNames()`                    | List all tools with registered schemas       |
+| `getVersionHistory(toolName)`       | Get version history for a tool               |
+| `rollback(toolName)`                | Rollback to previous schema version          |
+| `removeSchema(toolName)`            | Remove schema for a tool                     |
+| `clear()`                           | Remove all schemas                           |
 
 ### Middleware
 
-| Export | Description |
-|--------|-------------|
+| Export                         | Description                                                                                                          |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
 | `createValidationMiddleware()` | Express middleware — validates JSON-RPC and MCP method params. Attaches `rpcBody` and `validationErrors` to request. |
 
 ### MCP Method Schemas
 
-| Export | Description |
-|--------|-------------|
-| `jsonRpcRequestSchema` | Base JSON-RPC 2.0 schema |
-| `toolsCallRequestSchema` | `tools/call` — requires `params.name` |
-| `toolsListRequestSchema` | `tools/list` |
-| `initializeRequestSchema` | `initialize` |
-| `resourcesListRequestSchema` | `resources/list` |
-| `resourcesReadRequestSchema` | `resources/read` |
-| `promptsListRequestSchema` | `prompts/list` |
-| `promptsGetRequestSchema` | `prompts/get` |
-| `notificationsInitializedSchema` | `notifications/initialized` |
-| `shutdownRequestSchema` | `shutdown` |
-| `mcpMethodSchemas` | `Map<string, JSONSchema>` of all method schemas |
+| Export                           | Description                                     |
+| -------------------------------- | ----------------------------------------------- |
+| `jsonRpcRequestSchema`           | Base JSON-RPC 2.0 schema                        |
+| `toolsCallRequestSchema`         | `tools/call` — requires `params.name`           |
+| `toolsListRequestSchema`         | `tools/list`                                    |
+| `initializeRequestSchema`        | `initialize`                                    |
+| `resourcesListRequestSchema`     | `resources/list`                                |
+| `resourcesReadRequestSchema`     | `resources/read`                                |
+| `promptsListRequestSchema`       | `prompts/list`                                  |
+| `promptsGetRequestSchema`        | `prompts/get`                                   |
+| `notificationsInitializedSchema` | `notifications/initialized`                     |
+| `shutdownRequestSchema`          | `shutdown`                                      |
+| `mcpMethodSchemas`               | `Map<string, JSONSchema>` of all method schemas |
 
 ### Types
 
-| Type | Description |
-|------|-------------|
-| `ValidationResult` | `{ valid: boolean, errors: ValidationError[] }` |
-| `ValidationError` | `{ field: string, expected: string, received: string, message: string }` |
-| `SchemaCacheEntry` | `{ schema, cachedAt, ttl, validator? }` |
+| Type               | Description                                                              |
+| ------------------ | ------------------------------------------------------------------------ |
+| `ValidationResult` | `{ valid: boolean, errors: ValidationError[] }`                          |
+| `ValidationError`  | `{ field: string, expected: string, received: string, message: string }` |
+| `SchemaCacheEntry` | `{ schema, cachedAt, ttl, validator? }`                                  |
 
 ### Standard Error Codes
 
-| Code | Meaning |
-|------|---------|
-| `-32700` | Parse error (invalid JSON) |
+| Code     | Meaning                            |
+| -------- | ---------------------------------- |
+| `-32700` | Parse error (invalid JSON)         |
 | `-32600` | Invalid request (not JSON-RPC 2.0) |
-| `-32601` | Method not found |
-| `-32602` | Invalid params |
+| `-32601` | Method not found                   |
+| `-32602` | Invalid params                     |
 
 ## Usage Patterns
 
 ### Full request validation pipeline
 
 ```typescript
-import {
-  createValidationMiddleware,
-  getSchemaValidator,
-} from "@reaatech/mcp-gateway-validation";
+import { createValidationMiddleware, getSchemaValidator } from '@reaatech/mcp-gateway-validation';
 
 const validator = getSchemaValidator();
 
-app.post("/mcp", createValidationMiddleware(), (req, res, next) => {
+app.post('/mcp', createValidationMiddleware(), (req, res, next) => {
   const { method, params } = req.rpcBody!;
 
   // Additional method-level validation
   const result = validator.validateMcpRequest(method, params);
   if (!result.valid) {
     return res.status(400).json({
-      jsonrpc: "2.0",
+      jsonrpc: '2.0',
       error: {
         code: -32602,
-        message: "Invalid params",
+        message: 'Invalid params',
         data: { errors: result.errors },
       },
     });
@@ -177,7 +171,7 @@ app.post("/mcp", createValidationMiddleware(), (req, res, next) => {
 ### Custom tool schema registration
 
 ```typescript
-import { getCustomSchemaManager } from "@reaatech/mcp-gateway-validation";
+import { getCustomSchemaManager } from '@reaatech/mcp-gateway-validation';
 
 const manager = getCustomSchemaManager();
 
@@ -187,9 +181,9 @@ for (const [toolName, schema] of Object.entries(toolSchemas)) {
 }
 
 // Validate during request processing
-const { valid, errors } = manager.validateArguments("my_tool", args);
+const { valid, errors } = manager.validateArguments('my_tool', args);
 if (!valid) {
-  console.error("Invalid arguments:", errors);
+  console.error('Invalid arguments:', errors);
 }
 ```
 
