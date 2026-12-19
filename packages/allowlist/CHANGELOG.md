@@ -1,5 +1,18 @@
 # @reaatech/mcp-gateway-allowlist
 
+## 2.0.0
+
+### Major Changes
+
+- [#111](https://github.com/reaatech/mcp-gateway/pull/111) [`0e8b40f`](https://github.com/reaatech/mcp-gateway/commit/0e8b40f9f9a1aa326779c84cd0ccf106e5c9c968) Thanks [@reaatech](https://github.com/reaatech)! - Modernize all packages to Node 22.18+, pnpm 12.30.1, TypeScript 7, Vitest 5, and current runtime dependencies. Standardize CI, CodeQL, Trivy, packed-package verification, OIDC npm publishing with provenance, and GitHub Packages mirroring.
+
+  Prevent upstream SSRF through comprehensive address filtering, DNS-pinned requests, and validated POST-preserving redirects. Isolate OAuth introspection caches by tenant and endpoint, cap cache lifetime at token expiration, and make the authenticated tenant authoritative over tenant headers.
+
+### Patch Changes
+
+- Updated dependencies [[`0e8b40f`](https://github.com/reaatech/mcp-gateway/commit/0e8b40f9f9a1aa326779c84cd0ccf106e5c9c968)]:
+  - @reaatech/mcp-gateway-core@2.0.0
+
 ## 1.1.0
 
 ### Minor Changes
