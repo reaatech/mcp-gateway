@@ -116,9 +116,7 @@ export function loadGatewayConfig(): GatewayConfig {
   const absPath = fs.existsSync(configPath) ? configPath : fs.existsSync(cwdPath) ? cwdPath : null;
 
   if (!absPath) {
-    console.warn(
-      `[GatewayConfig] Config file not found at "${configPath}" or "${cwdPath}". Using defaults.`,
-    );
+    console.warn('[GatewayConfig] Config file not found. Using defaults.');
     return createDefaultConfig(deps);
   }
 
@@ -142,12 +140,10 @@ export function loadGatewayConfig(): GatewayConfig {
       }
     }
 
-    console.log(`[GatewayConfig] Loaded configuration from ${absPath}`);
+    console.log('[GatewayConfig] Configuration loaded.');
     return validated;
-  } catch (error) {
-    if (error instanceof Error) {
-      console.error(`[GatewayConfig] Failed to load config from ${absPath}:`, error.message);
-    }
+  } catch {
+    console.error('[GatewayConfig] Failed to load configuration.');
     console.warn('[GatewayConfig] Falling back to default configuration');
     return createDefaultConfig(deps);
   }

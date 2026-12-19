@@ -10,6 +10,7 @@
  * Subpath export: `@reaatech/mcp-gateway-auth/fastify`.
  */
 
+import fastifyRateLimit from '@fastify/rate-limit';
 import { buildRequestContext } from '@reaatech/mcp-gateway-core';
 import type { FastifyPluginAsync, FastifyReply, FastifyRequest } from 'fastify';
 import fp from 'fastify-plugin';
@@ -33,6 +34,8 @@ export interface FastifyAuthOptions {
   onFailure?: (error: AuthenticationError, request: FastifyRequest) => void;
   /** When true, missing/invalid credentials do not deny — they are ignored. */
   optional?: boolean;
+  /** Pre-authentication per-IP limit. Defaults to 100 requests per minute. */
+  rateLimit?: { max?: number; timeWindow?: string | number };
 }
 
 /**
@@ -48,6 +51,13 @@ export function contextFromFastify(request: FastifyRequest) {
 }
 
 const plugin: FastifyPluginAsync<FastifyAuthOptions> = async (fastify, opts) => {
+  await fastify.register(fastifyRateLimit, {
+    global: false,
+    max: opts.rateLimit?.max ?? 100,
+    timeWindow: opts.rateLimit?.timeWindow ?? '1 minute',
+  });
+  fastify.addHook('onRequest', fastify.rateLimit());
+
   if (!fastify.hasRequestDecorator('authContext')) {
     fastify.decorateRequest('authContext', undefined);
   }

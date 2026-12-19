@@ -121,6 +121,21 @@ describe('sendUpstreamRequest', () => {
     expect(result.error).toContain('preserve the POST method');
   });
 
+  it('normalizes long trailing-slash sequences without backtracking', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(response(200, { jsonrpc: '2.0', id: 1, result: { ok: true } }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await sendUpstreamRequest(
+      { ...config, url: `https://public.example.com${'/'.repeat(50_000)}` },
+      request,
+    );
+
+    expect(result.success).toBe(true);
+    expect(mocks.resolveUpstreamUrl).toHaveBeenCalledWith('https://public.example.com/mcp');
+  });
+
   it('creates incrementing JSON-RPC request IDs', () => {
     const first = createJsonRpcRequest('ping');
     const second = createJsonRpcRequest('ping');

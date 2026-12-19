@@ -55,7 +55,8 @@
     "@reaatech/mcp-gateway-observability": "workspace:*",
     "@reaatech/mcp-gateway-rate-limit": "workspace:*",
     "@reaatech/mcp-gateway-validation": "workspace:*",
-    "express": "^5.3.0"
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",

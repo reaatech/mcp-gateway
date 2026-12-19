@@ -114,15 +114,21 @@ export const isTest = env.NODE_ENV === 'test';
  * Log configuration summary on startup (non-sensitive info only)
  */
 export function logConfigSummary(): void {
+  const environment =
+    env.NODE_ENV === 'production' ? 'production' : env.NODE_ENV === 'test' ? 'test' : 'development';
+  const port = env.PORT === 8080 ? '8080' : 'custom';
+  const rateLimitStore = env.RATE_LIMIT_STORE === 'redis' ? 'redis' : 'memory';
+  const cacheStore = env.CACHE_STORE === 'redis' ? 'redis' : 'memory';
+
   console.log('Configuration:');
-  console.log(`  Environment: ${env.NODE_ENV}`);
-  console.log(`  Port: ${env.PORT}`);
-  console.log(`  Rate Limit Store: ${env.RATE_LIMIT_STORE}`);
-  console.log(`  Cache Enabled: ${env.CACHE_ENABLED}`);
-  console.log(`  Cache Store: ${env.CACHE_STORE}`);
-  console.log(`  Audit Enabled: ${env.AUDIT_ENABLED}`);
-  console.log(`  TLS Enabled: ${env.TLS_ENABLED}`);
+  console.log(`  Environment: ${environment}`);
+  console.log(`  Port: ${port}`);
+  console.log(`  Rate Limit Store: ${rateLimitStore}`);
+  console.log(`  Cache: ${env.CACHE_ENABLED ? 'enabled' : 'disabled'}`);
+  console.log(`  Cache Store: ${cacheStore}`);
+  console.log(`  Audit: ${env.AUDIT_ENABLED ? 'enabled' : 'disabled'}`);
+  console.log(`  TLS: ${env.TLS_ENABLED ? 'enabled' : 'disabled'}`);
   if (env.OTEL_EXPORTER_OTLP_ENDPOINT) {
-    console.log(`  OTel Endpoint: ${env.OTEL_EXPORTER_OTLP_ENDPOINT}`);
+    console.log('  OTel Endpoint: [configured]');
   }
 }

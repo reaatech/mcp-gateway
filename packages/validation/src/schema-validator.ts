@@ -25,7 +25,7 @@ class SchemaValidator {
 
   constructor() {
     this.ajv = new (AjvDefault as unknown as new (opts: Record<string, unknown>) => AjvInstance)({
-      allErrors: true,
+      allErrors: false,
       verbose: true,
       coerceTypes: false,
       useDefaults: false,

@@ -92,6 +92,22 @@ describe('fastifyAuth', () => {
     await app.close();
   });
 
+  it('applies the pre-authentication IP rate limit', async () => {
+    const app = buildApp({ rateLimit: { max: 2, timeWindow: '1 minute' } });
+    const request = {
+      method: 'POST' as const,
+      url: '/mcp',
+      headers: { 'x-api-key': API_KEY },
+      payload: { jsonrpc: '2.0', id: 1, method: 'tools/list' },
+    };
+
+    expect((await app.inject(request)).statusCode).toBe(200);
+    expect((await app.inject(request)).statusCode).toBe(200);
+    const third = await app.inject(request);
+    expect(third.statusCode).toBe(429);
+    await app.close();
+  });
+
   it('optional mode allows anonymous requests through', async () => {
     const app = buildApp({ optional: true });
     const res = await app.inject({

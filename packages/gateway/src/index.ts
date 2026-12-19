@@ -74,6 +74,7 @@ import {
 } from '@reaatech/mcp-gateway-rate-limit';
 import { createValidationMiddleware } from '@reaatech/mcp-gateway-validation';
 import express, { type Express, type NextFunction, type Request, type Response } from 'express';
+import { rateLimit } from 'express-rate-limit';
 import { error_handlerMiddleware } from './error-handler.js';
 import { request_idMiddleware } from './request-id.js';
 
@@ -101,6 +102,8 @@ export interface CreateAppOptions {
   upstreamCaller?: UpstreamCaller;
   /** Default aggregation strategy for fan-out. Defaults to 'first-success'. */
   aggregationStrategy?: AggregationStrategy;
+  /** Pre-authentication requests allowed per IP each minute. */
+  preAuthRequestsPerMinute?: number;
 }
 
 /**
@@ -255,6 +258,13 @@ export function createApp(options: CreateAppOptions = {}): GatewayApp {
     next();
   };
 
+  const preAuthRateLimit = rateLimit({
+    windowMs: 60_000,
+    limit: options.preAuthRequestsPerMinute ?? env.RATE_LIMIT_DEFAULT_RPM,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+  });
+
   const recordAuthFailure = (error: AuthenticationError, req: Request): void => {
     authFailures.add(1, { method: 'unknown', reason: error.code });
     emitAudit('auth.failure', {
@@ -311,6 +321,7 @@ export function createApp(options: CreateAppOptions = {}): GatewayApp {
 
   // Admin API (read-only). Gated behind authMiddleware so tenants can only see their own view.
   const admin = express.Router();
+  admin.use(preAuthRateLimit);
   admin.use(authMiddleware({ onFailure: recordAuthFailure }));
   admin.use(perTenantRateLimit);
 
@@ -442,6 +453,7 @@ export function createApp(options: CreateAppOptions = {}): GatewayApp {
   // Authenticated MCP pipeline
   app.post(
     MCP_ENDPOINT,
+    preAuthRateLimit,
     authMiddleware({ onFailure: recordAuthFailure }),
     (req: Request, _res: Response, next: NextFunction) => {
       authAttempts.add(1, {
