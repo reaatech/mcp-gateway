@@ -74,6 +74,9 @@ describe('Environment Configuration', () => {
       logConfigSummary();
 
       expect(spy.mock.calls.some((call) => String(call[0]).includes('OTel Endpoint'))).toBe(true);
+      expect(spy.mock.calls.some((call) => String(call[0]).includes('http://otel:4318'))).toBe(
+        false,
+      );
       spy.mockRestore();
     });
   });

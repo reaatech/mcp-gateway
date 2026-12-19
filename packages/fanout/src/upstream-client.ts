@@ -88,7 +88,9 @@ export async function sendUpstreamRequest(
   const timeoutId = setTimeout(() => controller.abort(), timeout);
 
   try {
-    const endpoint = `${config.url.replace(/\/+$/, '')}/mcp`;
+    let baseUrl = config.url;
+    while (baseUrl.endsWith('/')) baseUrl = baseUrl.slice(0, -1);
+    const endpoint = `${baseUrl}/mcp`;
     const { response, data } = await sendPinnedRequest(endpoint, request, controller.signal);
 
     if (!response.ok) {

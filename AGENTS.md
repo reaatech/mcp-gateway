@@ -252,13 +252,14 @@ Requests to `POST /mcp` flow through (implemented in `packages/gateway/src/index
 
 ```
 1. express.json() → Parse JSON body (10 MB limit)
-2. authMiddleware → API key / JWT / OAuth / OIDC validation
-3. Rate limit check → Per-tenant token bucket + daily quota
-4. Schema validation → JSON-RPC 2.0 + MCP method params
-5. Allowlist check → Tool access control (tools/call only)
-6. Cache check → Return cached response if hit
-7. Fan-out router → Broadcast to upstreams, aggregate
-8. Error handler → Catch AuthenticationError, schema errors
+2. Pre-authentication per-IP rate limit → Admin and MCP endpoints
+3. authMiddleware → API key / JWT / OAuth / OIDC validation
+4. Rate limit check → Per-tenant token bucket + daily quota
+5. Schema validation → JSON-RPC 2.0 + MCP method params
+6. Allowlist check → Tool access control (tools/call only)
+7. Cache check → Return cached response if hit
+8. Fan-out router → Broadcast to upstreams, aggregate
+9. Error handler → Catch AuthenticationError, schema errors
 ```
 
 ---

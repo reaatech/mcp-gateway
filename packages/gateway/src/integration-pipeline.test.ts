@@ -149,6 +149,16 @@ describe('Integration: Full Request Pipeline', () => {
       expect(response.status).toBe(401);
     });
 
+    it('throttles repeated unauthenticated requests before authentication', async () => {
+      app = createApp({ preAuthRequestsPerMinute: 2 });
+      const body = { jsonrpc: '2.0', id: '1', method: 'tools/list' };
+
+      expect((await fetchViaApp(app, 'POST', '/mcp', body)).status).toBe(401);
+      expect((await fetchViaApp(app, 'POST', '/mcp', body)).status).toBe(401);
+      const limited = await fetchViaApp(app, 'POST', '/mcp', body);
+      expect(limited.status).toBe(429);
+    });
+
     it('POST /mcp with wrong API key returns 401', async () => {
       const mockCaller: UpstreamCaller = async () => ({
         upstream: 'primary',

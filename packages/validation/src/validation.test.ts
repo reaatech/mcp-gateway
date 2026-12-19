@@ -103,6 +103,26 @@ describe('Schema Validation', () => {
       expect(true).toBe(true);
     });
 
+    it('returns only the first validation error for deeply invalid input', () => {
+      const validator = getSchemaValidator();
+      const result = validator.validateToolArguments(
+        'bounded-errors',
+        {},
+        {
+          type: 'object',
+          required: ['first', 'second', 'third'],
+          properties: {
+            first: { type: 'string' },
+            second: { type: 'string' },
+            third: { type: 'string' },
+          },
+        },
+      );
+
+      expect(result.valid).toBe(false);
+      expect(result.errors).toHaveLength(1);
+    });
+
     it('buildErrorMessage handles additionalProperties error', () => {
       const validator = getSchemaValidator();
       const result = validator.validateJsonRpcRequest({
